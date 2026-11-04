@@ -5,7 +5,7 @@
 **Detecting direct and indirect prompt injection attacks against tool-using LLM agents — in Turkish and English.**
 
 ![Status](https://img.shields.io/badge/status-in%20development-F2B33D)
-![Python](https://img.shields.io/badge/python-3.12-3776AB?logo=python&logoColor=white)
+![Python](https://img.shields.io/badge/python-3.13-3776AB?logo=python&logoColor=white)
 ![License](https://img.shields.io/badge/license-MIT-1B2A6B)
 
 **English** · [Türkçe](README.tr.md)

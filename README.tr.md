@@ -5,7 +5,7 @@
 **Araç kullanan LLM ajanlarına yönelik doğrudan ve dolaylı istem enjeksiyonu saldırılarının Türkçe ve İngilizce içeriklerde tespiti.**
 
 ![Durum](https://img.shields.io/badge/durum-geli%C5%9Ftiriliyor-F2B33D)
-![Python](https://img.shields.io/badge/python-3.12-3776AB?logo=python&logoColor=white)
+![Python](https://img.shields.io/badge/python-3.13-3776AB?logo=python&logoColor=white)
 ![Lisans](https://img.shields.io/badge/lisans-MIT-1B2A6B)
 
 [English](README.md) · **Türkçe**

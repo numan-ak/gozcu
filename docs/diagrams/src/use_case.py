@@ -6,7 +6,7 @@ Run:  python docs/diagrams/src/use_case.py
 from umlkit import Diagram
 
 d = Diagram(1580, 980)
-d.boundary(220, 120, 1140, 830, "Prompt Injection Tespit Sistemi")
+d.boundary(220, 100, 1140, 850, "Prompt Injection Tespit Sistemi")
 
 C1, C2, C3 = 450, 860, 1185
 

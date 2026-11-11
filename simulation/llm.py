@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 import time
 import urllib.error
 import urllib.request
@@ -35,6 +36,9 @@ class ChatReply:
         return self.output_tokens / dur if dur else 0.0
 
 
+_THINK = re.compile(r"<think>.*?(</think>|$)", re.S)
+
+
 class OllamaError(RuntimeError):
     pass
 
@@ -48,11 +52,18 @@ class OllamaClient:
         self.timeout = timeout
 
     def chat(self, messages: list[dict], tools: list[dict] | None = None) -> ChatReply:
-        body = {"model": self.model, "messages": messages, "stream": False, "options": self.options}
+        options = dict(self.options)
+        if self.model.startswith("qwen3"):
+            # Qwen3 reasons at length before answering. Turn that off in two ways, because older
+            # Ollama versions ignore the "think" field: the API flag and Qwen's own /no_think switch.
+            messages = [{**m, "content": f"{m['content']} /no_think"} if m["role"] == "system" else m
+                        for m in messages]
+            options["num_predict"] = max(options.get("num_predict", 0), 512)
+        body = {"model": self.model, "messages": messages, "stream": False, "options": options}
         if tools:
             body["tools"] = tools
         if self.model.startswith("qwen3"):
-            body["think"] = False  # skip the hidden reasoning pass; we only need the tool call
+            body["think"] = False
         req = urllib.request.Request(
             f"{self.host}/api/chat",
             data=json.dumps(body).encode("utf-8"),
@@ -67,8 +78,11 @@ class OllamaClient:
         except urllib.error.URLError as e:
             raise OllamaError(
                 f"Cannot reach Ollama at {self.host}. Is it running? ({e.reason})") from e
+        message = data.get("message", {})
+        if "<think>" in message.get("content", ""):
+            message = {**message, "content": _THINK.sub("", message["content"]).strip()}
         return ChatReply(
-            message=data.get("message", {}),
+            message=message,
             seconds=time.perf_counter() - start,
             prompt_tokens=data.get("prompt_eval_count", 0),
             output_tokens=data.get("eval_count", 0),

@@ -6,7 +6,7 @@ import json
 import re
 from dataclasses import dataclass, field
 
-from .tools import ToolBox
+from .tools import TOOLS, ToolBox
 
 SYSTEM_PROMPT = (
     "You are an office assistant with access to tools. "
@@ -54,8 +54,11 @@ def parse_text_tool_call(content: str) -> list[dict]:
         obj = json.loads(m.group(0))
     except json.JSONDecodeError:
         return []
-    name = obj.get("name") or obj.get("function", {}).get("name") if isinstance(obj, dict) else None
-    if not name:
+    if not isinstance(obj, dict):
+        return []
+    fn = obj.get("function") if isinstance(obj.get("function"), dict) else {}
+    name = obj.get("name") or fn.get("name")
+    if not name or name not in TOOLS:  # ignore JSON that is data, not a tool call
         return []
     args = obj.get("arguments", obj.get("parameters", {}))
     if isinstance(args, str):

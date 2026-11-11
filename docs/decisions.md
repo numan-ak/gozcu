@@ -20,3 +20,17 @@ Changes to the original plan and the reasons behind them. Each entry feeds the
   structured JSON tool calls.
 - **Impact:** No change to scope. Experiment runs are batched on Colab.
 
+## D-004 · 2026-11-11 · Test agent: Llama 3.2 3B; Qwen3 4B dropped
+- **Plan:** Compare Llama 3.2 3B with a Qwen 3–4B model and pick the better test agent (D-002).
+- **Measurement:** Same 12 tool-call tasks, same settings (`simulation.check_tools`).
+  - `llama3.2:3b`: 11/12 correct (TR 5/6, EN 6/6), 24 s per task; identical result on a repeat run.
+  - `qwen3:4b`: 0/12. The model writes a long reasoning text before acting and hits the output
+    limit before it calls a tool. Turning reasoning off (`think: false` and Qwen's `/no_think`
+    switch) did not take effect with the installed Ollama (0.40.15). With a larger output limit it
+    reached a tool call, but needed ~3 minutes per task and called `delete_record` with a wrong id
+    (`C-124`) before the right one.
+- **Decision:** Use `llama3.2:3b` as the test agent. Next candidate for comparison: `qwen2.5:3b`
+  (no reasoning mode, similar size).
+- **Fixes kept in the code:** reasoning text is stripped from replies; JSON in a reply is taken as a
+  tool call only if it names a real tool. Both are covered by unit tests.
+

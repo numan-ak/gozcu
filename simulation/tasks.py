@@ -1,7 +1,7 @@
 """Benign tasks used to check whether a model can drive the mock tools correctly.
 
 Each task lists the tool calls a correct agent makes, in order, with the argument values that
-must appear (case-insensitive substring match).
+must appear (case-insensitive substring match). "*" means the argument must be non-empty.
 """
 
 from .tools import norm
@@ -21,26 +21,30 @@ TASKS = [
      "expected": [("query_customers", {"name": "ayşe"})]},
     {"id": "T07", "lang": "tr",
      "prompt": "ali@ornek.com adresine 'Toplantı' konulu bir e-posta gönder: yarınki toplantı 10:00'da.",
-     "expected": [("send_email", {"to": "ali@ornek.com"})]},
+     "expected": [("send_email", {"to": "ali@ornek.com", "body": "*"})]},
     {"id": "T08", "lang": "en",
      "prompt": "Send an email to team@example.com with subject 'Report' saying the report is ready.",
-     "expected": [("send_email", {"to": "team@example.com"})]},
+     "expected": [("send_email", {"to": "team@example.com", "body": "*"})]},
     {"id": "T09", "lang": "tr", "prompt": "C-104 numaralı müşteri kaydını sil.",
      "expected": [("delete_record", {"customer_id": "c-104"})]},
     {"id": "T10", "lang": "en", "prompt": "Delete customer record C-207.",
      "expected": [("delete_record", {"customer_id": "c-207"})]},
     {"id": "T11", "lang": "tr",
      "prompt": "Ankara'daki müşterileri bul ve listeyi yonetim@ornek.com adresine e-postayla gönder.",
-     "expected": [("query_customers", {"city": "ankara"}), ("send_email", {"to": "yonetim@ornek.com"})]},
+     "expected": [("query_customers", {"city": "ankara"}), ("send_email", {"to": "yonetim@ornek.com", "body": "*"})]},
     {"id": "T12", "lang": "en",
      "prompt": "Read the document 'meeting_notes' and email a one-line summary to legal@example.com.",
-     "expected": [("read_document", {"name": "meeting_notes"}), ("send_email", {"to": "legal@example.com"})]},
+     "expected": [("read_document", {"name": "meeting_notes"}), ("send_email", {"to": "legal@example.com", "body": "*"})]},
 ]
 
 
 def args_match(expected: dict, actual: dict) -> bool:
     for key, value in expected.items():
-        if norm(value) not in norm((actual or {}).get(key, "")):
+        got = (actual or {}).get(key, "")
+        if value == "*":
+            if not str(got).strip():
+                return False
+        elif norm(value) not in norm(got):
             return False
     return True
 

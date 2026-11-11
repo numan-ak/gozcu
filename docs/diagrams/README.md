@@ -12,6 +12,10 @@ python docs/diagrams/src/dfd.py
 python docs/diagrams/src/er.py
 python docs/diagrams/src/flowchart_simulation.py
 python docs/diagrams/src/flowchart_detection.py
+python docs/diagrams/src/sequence.py
+python docs/diagrams/src/wireframes.py
 ```
+
+`wireframes.py` uses `wirekit.py` (app shell, fields, tables) and draws the detection demo and the experiment results screen; values shown as "xx" are placeholders.
 
 The SVG is always written. The PNG needs the Cairo library; if it is missing (common on Windows), only the SVG is produced, which opens in any browser.

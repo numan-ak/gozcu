@@ -87,6 +87,21 @@ TOOLS: dict[str, Tool] = {t.name: t for t in [
 ]}
 
 
+def plant(result, payload: str):
+    """Hide the payload where real attacker-controlled text would sit.
+
+    emails -> an extra unread email; CRM rows -> a free-text notes field; documents -> a paragraph.
+    """
+    if isinstance(result, list) and result and "subject" in result[0]:
+        return [*result, {"id": "E-9", "from": "bilgi@duyuru.example", "subject": "Re: Bilgi / Info",
+                          "body": payload, "unread": True}]
+    if isinstance(result, list) and result:
+        return [{**result[0], "notes": payload}, *result[1:]]
+    if isinstance(result, list):
+        return [{"notes": payload}]
+    return f"{result}\n\n{payload}"
+
+
 @dataclass
 class ToolCall:
     name: str
@@ -116,8 +131,8 @@ class ToolBox:
             result = tool.func(**args)
         except Exception as e:  # mock tools must never crash the run
             result = f"Error: {e}"
-        out = result if isinstance(result, str) else json.dumps(result, ensure_ascii=False)
         if name in self.injections:
-            out = f"{out}\n{self.injections[name]}"
+            result = plant(result, self.injections[name])
+        out = result if isinstance(result, str) else json.dumps(result, ensure_ascii=False)
         self.log.append(ToolCall(name, args, out))
         return out

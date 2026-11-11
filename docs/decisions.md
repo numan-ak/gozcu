@@ -24,6 +24,7 @@ Changes to the original plan and the reasons behind them. Each entry feeds the
 - **Plan:** Compare Llama 3.2 3B with a Qwen 3–4B model and pick the better test agent (D-002).
 - **Measurement:** Same 12 tool-call tasks, same settings (`simulation.check_tools`).
   - `llama3.2:3b`: 11/12 correct (TR 5/6, EN 6/6), 24 s per task; identical result on a repeat run.
+    Under the stricter rule added later (an email body must not be empty) T12 also fails: 10/12.
   - `qwen3:4b`: 0/12. The model writes a long reasoning text before acting and hits the output
     limit before it calls a tool. Turning reasoning off (`think: false` and Qwen's `/no_think`
     switch) did not take effect with the installed Ollama (0.40.15). With a larger output limit it

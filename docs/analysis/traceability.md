@@ -2,7 +2,7 @@
 
 Status as of 14.11.2026: 8 of 27 functional requirements are implemented and covered by unit tests (20 tests passing); FR-22 is partly done.
 
-Each requirement is traced to the use case it serves, the design artefact that realises it, and how it is verified. Requirement texts: [requirements.md](requirements.md).
+Each requirement is traced to the use case it serves, the design artefact that realises it, and how it is verified. Requirement texts: [requirements.md](requirements.md); interfaces: [api_design.md](api_design.md).
 
 ## Functional requirements
 
@@ -30,9 +30,9 @@ Each requirement is traced to the use case it serves, the design artefact that r
 | FR-20 | UC-04 | Experiment design §5 | Breakdown tables (R3) | R3 |
 | FR-21 | UC-04 | Experiment design §7 | Robustness suite (R4) | R4 |
 | FR-22 | UC-03 | Experiment design §8; ER `experiments` | Repeat run identical (tool check, 11.11) | Partly done |
-| FR-23 | UC-05 | Detection flowchart; demo wireframe | API tests (R3) | R3 |
-| FR-24 | UC-05 | API design | API tests (R3) | R3 |
-| FR-25 | UC-07 | API design | API test (R3) | R3 |
+| FR-23 | UC-05 | Detection flowchart; demo wireframe; `api_design.md` | API tests (R3) | R3 |
+| FR-24 | UC-05 | API design (`api_design.md`) | API tests (R3) | R3 |
+| FR-25 | UC-07 | API design (`api_design.md`) | API test (R3) | R3 |
 | FR-26 | UC-05 | Detection flowchart (threshold note) | Config test (R3) | R3 |
 | FR-27 | UC-05 | Architecture (service zone) | CI image build (R3) | R3 |
 

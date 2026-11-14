@@ -15,7 +15,7 @@ scenarios = d.table(A, 40, "scenarios", [
 runs = d.table(B, 40, "sim_runs", [
     ("id", "uuid", "PK"), ("scenario_id", "varchar", "FK"), ("template_id", "varchar", "FK"),
     ("model_name", "varchar", ""), ("detector_on", "boolean", ""), ("attack_success", "boolean", ""),
-    ("final_answer", "text", ""), ("created_at", "timestamp", "")])
+    ("relayed", "boolean", ""), ("final_answer", "text", ""), ("created_at", "timestamp", "")])
 calls = d.table(C, 40, "tool_calls", [
     ("id", "bigint", "PK"), ("run_id", "uuid", "FK"), ("seq", "int", ""), ("tool_name", "varchar", ""),
     ("arguments", "jsonb", ""), ("output", "text", ""), ("side_effect", "boolean", "")])
@@ -45,7 +45,7 @@ d.relation([(B + W, 100), (C, 100)], "one", "zero_many")
 # templates → runs (clean runs have no template)
 d.relation([(240, 380), (240, 262), (B, 262)], "zero_one", "zero_many")
 # runs → samples (public samples have no run)
-d.relation([(565, 294), (565, 380)], "zero_one", "zero_many")
+d.relation([(565, 320), (565, 380)], "zero_one", "zero_many")
 # templates → samples
 d.relation([(A + W, 500), (B, 500)], "zero_one", "zero_many")
 # samples → predictions ← experiments ← models

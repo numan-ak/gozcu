@@ -113,7 +113,7 @@ prompt-injection-detector/
 | Milestone | Date | Status |
 |---|---|---|
 | R1 — Proposal & planning | 25.10.2026 | ✅ Done |
-| R2 — Analysis & design, simulation, first measurements | 22.11.2026 | ✅ Content done · report in progress |
+| R2 — Analysis & design, simulation, first measurements | 22.11.2026 | ✅ Done · submitted 14.11.2026 |
 | R3 — Dataset, models, detection service | 13.12.2026 | ⏳ Planned |
 | R4 — Evaluation & final report | 20.12.2026 | ⏳ Planned |
 

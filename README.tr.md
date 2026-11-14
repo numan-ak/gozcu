@@ -113,7 +113,7 @@ prompt-injection-detector/
 | Aşama | Tarih | Durum |
 |---|---|---|
 | R1 — Öneri ve planlama | 25.10.2026 | ✅ Tamamlandı |
-| R2 — Analiz ve tasarım, simülasyon, ilk ölçümler | 22.11.2026 | ✅ İçerik tamam · rapor hazırlanıyor |
+| R2 — Analiz ve tasarım, simülasyon, ilk ölçümler | 22.11.2026 | ✅ Tamamlandı · 14.11.2026'da teslim edildi |
 | R3 — Veri seti, modeller, tespit servisi | 13.12.2026 | ⏳ Planlandı |
 | R4 — Değerlendirme ve final raporu | 20.12.2026 | ⏳ Planlandı |
 

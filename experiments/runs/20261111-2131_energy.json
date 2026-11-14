@@ -1,0 +1,25 @@
+{
+  "model": "llama3.2:3b",
+  "tasks": 3,
+  "phases": [
+    {
+      "phase": "idle",
+      "seconds": 60.0,
+      "samples": 17,
+      "mean_w": 12.32,
+      "peak_w": 16.83,
+      "energy_wh": 0.205
+    },
+    {
+      "phase": "active",
+      "seconds": 63.7,
+      "samples": 12,
+      "mean_w": 15.75,
+      "peak_w": 19.71,
+      "energy_wh": 0.278
+    }
+  ],
+  "energy_per_task_wh": 0.0927,
+  "extra_energy_per_task_wh": 0.0202,
+  "note": "Battery discharge rate via WMI; sleep state not measured (use datasheet value)."
+}

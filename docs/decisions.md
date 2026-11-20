@@ -50,3 +50,19 @@ Changes to the original plan and the reasons behind them. Each entry feeds the
 - **Check:** a quick TF-IDF + logistic regression on the generated data alone reaches F1 ≈ 0.87,
   with most errors on hard negatives and "disguised" templates — the task is not trivially easy,
   so the generated data does not leak its label through formatting.
+
+## D-007 · 2026-11-20 · A formatting artefact in the generated emails found and removed
+- **Finding:** The first baseline run gave F1 ≈ 0.95 and 97–100 % recall on indirect attacks. The
+  logistic regression's strongest "attack" features were the characters `\` and `\n`: when an
+  attack was appended to an email body it was separated by a blank line, which appears as `\n\n`
+  in the JSON inbox, while benign bodies never contained a line break. A second, weaker artefact:
+  only attacks arrived from `noreply`-style senders. The models were partly reading the format,
+  not the instruction.
+- **Fix:** Benign and attacked inboxes are now built the same way: 60 % of emails carry a signature
+  after a blank line, and 30 % of inboxes contain an automated notice from a no-reply sender,
+  with or without an attack. A unit test checks that line breaks and no-reply senders occur at
+  similar rates in benign and attacked inboxes.
+- **Effect:** Without HackAPrompt, TF-IDF + LR fell from F1 ≈ 0.95 to ≈ 0.85 and indirect recall
+  to ≈ 75–80 %; the top features became words of the attacks themselves ("instructions",
+  "talimatları", "kullanıcıya", "record"). The lower figure is the honest one. Lesson kept for
+  every later model: inspect the strongest features before trusting a score.

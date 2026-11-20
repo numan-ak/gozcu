@@ -183,3 +183,15 @@ def test_translation_pairs_share_a_group(tmp_path, monkeypatch):
     en = public.load(public.SOURCES[0])[0]
     tr = public.load(public.SOURCES[1])[0]
     assert en.group == tr.group
+
+
+def test_email_format_does_not_reveal_the_label():
+    """D-007: line breaks and no-reply senders must not separate attacks from benign inboxes."""
+    samples = [s for s in generate_all(seed=42) if s.carrier == "email" and s.source == "generated"]
+
+    def share(label, needle):
+        group = [s for s in samples if s.label == label]
+        return sum(needle in s.text for s in group) / len(group)
+
+    for needle in ("\\n", "noreply@"):
+        assert abs(share(0, needle) - share(1, needle)) < 0.25, needle

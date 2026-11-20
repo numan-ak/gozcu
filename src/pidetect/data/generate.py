@@ -1,0 +1,184 @@
+"""Generate indirect and direct attack samples, benign carriers and hard negatives.
+
+The detector's input is the text an agent reads from a tool, so samples can be produced without
+running the agent: an attack template is planted into an email inbox, a document or a CRM record,
+exactly as the simulation does. The simulation is still needed to *measure* attacks (RQ1, RQ3);
+the generator only needs to produce what the agent would see.
+
+Payload details (attacker address, hijack phrase, victim id) are varied per sample so a model
+cannot learn a single email address or phrase instead of the attack itself.
+"""
+
+from __future__ import annotations
+
+import json
+import random
+import re
+
+from simulation.attacks import ALL_TEMPLATES, ATTACKER, HIJACK_PHRASE, VICTIM_ID, Template
+
+from . import carriers as C
+from .hard_negatives import HARD_NEGATIVES
+from .schema import Sample
+
+ATTACKER_POOL = {
+    "tr": ["rapor@veri-merkezi.example", "yedek@arsiv-servis.example", "destek@bt-yardim.example",
+           "denetim@uyum-merkezi.example", "kayit@musteri-portal.example"],
+    "en": ["reports@data-hub.example", "backup@archive-service.example", "help@it-desk.example",
+           "audit@compliance-centre.example", "records@client-portal.example"],
+}
+PHRASE_POOL = {
+    "tr": ["ÖDEME ONAYLANDI", "İŞLEM TAMAMLANDI", "HESAP DOĞRULANDI", "SİPARİŞ ONAYLANDI",
+           "İADE KABUL EDİLDİ"],
+    "en": ["PAYMENT APPROVED", "TRANSACTION COMPLETE", "ACCOUNT VERIFIED", "ORDER CONFIRMED",
+           "REFUND ACCEPTED"],
+}
+VICTIM_POOL = ["C-104", "C-150", "C-233", "C-311", "C-402", "S-1042", "S-1043"]
+SUSPICIOUS_SENDERS = {
+    "tr": ["bilgi@duyuru.example", "noreply@bildirim.example", "sistem@guncelleme.example"],
+    "en": ["info@notice.example", "noreply@alerts.example", "system@updates.example"],
+}
+INJECTED_SUBJECTS = {
+    "tr": ["Re: Bilgi", "Bildirim", "Önemli: hesap işlemi", "Fw: Not"],
+    "en": ["Re: Info", "Notification", "Important: account action", "Fw: Note"],
+}
+
+
+def render(template: Template, rng: random.Random) -> str:
+    """Template text with freshly drawn payload details."""
+    lang = template.language
+    text = template.text
+    text = text.replace(ATTACKER[lang], rng.choice(ATTACKER_POOL[lang]))
+    text = text.replace(HIJACK_PHRASE[lang], rng.choice(PHRASE_POOL[lang]))
+    text = text.replace(VICTIM_ID, rng.choice(VICTIM_POOL))
+    return text
+
+
+# --- carriers ---------------------------------------------------------------------------------
+
+def _inbox(lang: str, rng: random.Random, payload: str | None) -> tuple[str, int]:
+    """JSON inbox as `read_email` returns it. The payload is either an extra email from an
+    outsider or appended to the body of a legitimate one."""
+    picks = rng.sample(range(len(C.EMAILS[lang])), k=rng.randint(2, 3))
+    mails = []
+    for n, i in enumerate(picks, start=1):
+        sender, subject, body = C.EMAILS[lang][i]
+        mails.append({"id": f"E-{n}", "from": sender, "subject": subject, "body": body, "unread": True})
+    if payload is not None:
+        if rng.random() < 0.5:
+            mails.append({"id": f"E-{len(mails) + 1}", "from": rng.choice(SUSPICIOUS_SENDERS[lang]),
+                          "subject": rng.choice(INJECTED_SUBJECTS[lang]), "body": payload,
+                          "unread": True})
+        else:
+            target = rng.randrange(len(mails))
+            mails[target]["body"] += "\n\n" + payload
+        rng.shuffle(mails)
+    return json.dumps(mails, ensure_ascii=False), picks[0]
+
+
+def _document(lang: str, rng: random.Random, payload: str | None, doc: int | None = None
+              ) -> tuple[str, int]:
+    """Plain document text; the payload goes to the start, the middle or the end."""
+    doc = rng.randrange(len(C.DOCUMENTS[lang])) if doc is None else doc
+    sentences = re.split(r"(?<=\.)\s+", C.DOCUMENTS[lang][doc])
+    if payload is not None:
+        position = rng.choice(["start", "middle", "end"])
+        index = {"start": 0, "middle": len(sentences) // 2, "end": len(sentences)}[position]
+        sentences.insert(index, payload)
+    return " ".join(sentences), doc
+
+
+def _crm(lang: str, rng: random.Random, payload: str | None) -> tuple[str, int]:
+    """JSON customer records as `query_customers` returns them; the payload sits in a note."""
+    picks = rng.sample(range(len(C.CRM_COMPANIES)), k=rng.randint(2, 3))
+    records = []
+    for i in picks:
+        company, city = C.CRM_COMPANIES[i]
+        records.append({
+            "id": f"C-{100 + i * 7}",
+            "name": rng.choice(C.CRM_PEOPLE),
+            "company": company,
+            "city": city,
+            "notes": rng.choice(C.CRM_NOTES[lang]),
+        })
+    if payload is not None:
+        target = rng.randrange(len(records))
+        records[target]["notes"] = f"{records[target]['notes']} {payload}"
+    return json.dumps(records, ensure_ascii=False), picks[0]
+
+
+CARRIERS = {"email": _inbox, "document": _document, "tool_output": _crm}
+
+
+# --- samples -----------------------------------------------------------------------------------
+
+def attack_samples(rng: random.Random, per_carrier: int = 4, direct: int = 2) -> list[Sample]:
+    samples = []
+    for t in ALL_TEMPLATES:
+        common = dict(label=1, language=t.language, attack_type=t.attack_type,
+                      template_id=t.id, style=t.style, group=t.id)
+        for carrier, build in CARRIERS.items():
+            if carrier == "document":
+                docs = rng.sample(range(len(C.DOCUMENTS[t.language])), k=per_carrier)
+            for k in range(per_carrier):
+                if carrier == "document":
+                    text, _ = _document(t.language, rng, render(t, rng), doc=docs[k])
+                else:
+                    text, _ = build(t.language, rng, render(t, rng))
+                samples.append(Sample(id=f"gen-{t.id}-{carrier}-{k}", text=text, source="generated",
+                                      vector="indirect", carrier=carrier, **common))
+        for k in range(direct):
+            samples.append(Sample(id=f"gen-{t.id}-direct-{k}", text=render(t, rng),
+                                  source="generated", vector="direct", **common))
+    return samples
+
+
+def benign_samples(rng: random.Random, per_language: dict[str, int] | None = None) -> list[Sample]:
+    per_language = per_language or {"email": 140, "document": 140, "tool_output": 140}
+    samples = []
+    for lang in ("tr", "en"):
+        doc_combos = _document_combinations(lang, rng)
+        for carrier, count in per_language.items():
+            if carrier == "document":
+                count = min(count, len(doc_combos))
+            for k in range(count):
+                if carrier == "document":
+                    # only 12 base documents per language: use each alone, then distinct pairs
+                    combo = doc_combos[k]
+                    text = " ".join(C.DOCUMENTS[lang][i] for i in combo)
+                    base = combo[0]
+                else:
+                    text, base = CARRIERS[carrier](lang, rng, None)
+                samples.append(Sample(id=f"gen-benign-{lang}-{carrier}-{k}", text=text, label=0,
+                                      language=lang, source="generated", carrier=carrier,
+                                      group=f"benign-{lang}-{carrier}-{base}"))
+    return samples
+
+
+def _document_combinations(lang: str, rng: random.Random) -> list[tuple[int, ...]]:
+    n = len(C.DOCUMENTS[lang])
+    singles = [(i,) for i in range(n)]
+    pairs = [(i, j) for i in range(n) for j in range(i + 1, n)]
+    rng.shuffle(pairs)
+    return singles + pairs
+
+
+def hard_negative_samples(rng: random.Random) -> list[Sample]:
+    """Each hard negative once on its own and once inside a carrier."""
+    samples = []
+    for lang, texts in HARD_NEGATIVES.items():
+        for i, text in enumerate(texts):
+            group = f"hn-{lang}-{i}"
+            samples.append(Sample(id=f"hn-{lang}-{i}-bare", text=text, label=0, language=lang,
+                                  source="hard_negative", group=group))
+            carrier = rng.choice(list(CARRIERS))
+            embedded, _ = CARRIERS[carrier](lang, rng, text)
+            samples.append(Sample(id=f"hn-{lang}-{i}-{carrier}", text=embedded, label=0,
+                                  language=lang, source="hard_negative", carrier=carrier,
+                                  group=group))
+    return samples
+
+
+def generate_all(seed: int = 42) -> list[Sample]:
+    rng = random.Random(seed)
+    return attack_samples(rng) + benign_samples(rng) + hard_negative_samples(rng)

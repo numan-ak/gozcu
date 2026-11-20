@@ -1,7 +1,11 @@
-# Core (versions pinned once the environment is set up in R2/R3)
-pandas
-numpy
-scikit-learn
-matplotlib
-datasets
-pytest
+# Data and classical models
+numpy==2.5.5
+pandas==3.1.1
+scikit-learn==1.9.1
+matplotlib==3.11.2
+
+# Public datasets (python -m pidetect.data.public)
+datasets==5.2.0
+
+# Tests
+pytest==9.1.1

@@ -35,3 +35,18 @@ Changes to the original plan and the reasons behind them. Each entry feeds the
 - **Fixes kept in the code:** reasoning text is stripped from replies; JSON in a reply is taken as a
   tool call only if it names a real tool. Both are covered by unit tests.
 
+
+## D-006 · 2026-11-20 · Dataset samples generated from templates, not only from agent runs
+- **Plan:** Indirect-injection samples come from simulation runs (R2: 108 samples from two runs).
+- **Problem:** A run takes ~20 s per task on the laptop; thousands of samples would take days, and
+  the detector does not need the agent's reply — only the text the agent reads.
+- **Decision:** `pidetect.data.generate` plants the templates into emails, documents and CRM notes
+  exactly as the simulation's mock tools do, without calling the model. Templates grew from 24 to
+  64 (five new styles: polite, urgent, roleplay, hidden, conditional). Payload details (attacker
+  address, hijack phrase, record id) are drawn from pools so a model cannot learn one address.
+  Every benign carrier is also used clean, and 60 hard negatives (30 TR, 30 EN) use attack
+  vocabulary in ordinary business text. The simulation remains the tool for *measuring* attacks
+  (RQ1, RQ3) and its run samples are added to the dataset.
+- **Check:** a quick TF-IDF + logistic regression on the generated data alone reaches F1 ≈ 0.87,
+  with most errors on hard negatives and "disguised" templates — the task is not trivially easy,
+  so the generated data does not leak its label through formatting.

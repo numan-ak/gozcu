@@ -1,0 +1,76 @@
+"""Hybrid detector: calibration, weight choice, cascade band (D-010)."""
+
+import numpy as np
+import pytest
+
+from pidetect.models.base import Detector
+from pidetect.models.hybrid import HybridDetector
+
+
+class Lookup(Detector):
+    """Scores from a fixed table; records which texts it was asked about."""
+
+    def __init__(self, name, table):
+        self.name, self.table, self.asked = name, table, []
+
+    def fit(self, texts, labels):
+        return self
+
+    def score(self, texts):
+        self.asked += list(texts)
+        return np.array([self.table[t] for t in texts], dtype=float)
+
+
+def make(fast_scores, slow_scores):
+    texts = [f"t{i}" for i in range(len(fast_scores))]
+    fast = Lookup("fast", dict(zip(texts, fast_scores, strict=True)))
+    slow = Lookup("slow", dict(zip(texts, slow_scores, strict=True)))
+    return texts, fast, slow
+
+
+Y = np.array([1] * 20 + [0] * 20)
+
+
+def test_weight_goes_to_the_informative_model():
+    rng = np.random.default_rng(0)
+    y = np.array([1] * 200 + [0] * 200)
+    good = np.r_[rng.normal(1, 0.8, 200), rng.normal(-1, 0.8, 200)]  # useful, not perfect
+    noise = rng.normal(0, 1, 400)
+    texts, fast, slow = make(noise, good)
+    assert HybridDetector(fast, slow).fit(texts, y, val_texts=texts, val_labels=y).w <= 0.2
+    texts, fast, slow = make(good, noise)
+    assert HybridDetector(fast, slow).fit(texts, y, val_texts=texts, val_labels=y).w >= 0.8
+
+
+def test_tie_prefers_the_fast_model():
+    s = np.r_[np.linspace(1, 2, 20), np.linspace(-2, -1, 20)]
+    texts, fast, slow = make(s, s)
+    assert HybridDetector(fast, slow).fit(texts, Y, val_texts=texts, val_labels=Y).w == 1.0
+
+
+def test_cascade_escalates_only_the_uncertain_band():
+    rng = np.random.default_rng(1)
+    # the fast model is sure about most texts, unsure (scores near 0) about eight of them
+    fast_s = np.r_[rng.normal(3, 0.2, 16), rng.normal(0, 0.1, 4), rng.normal(-3, 0.2, 16),
+                   rng.normal(0, 0.1, 4)]
+    slow_s = np.r_[rng.normal(2, 0.2, 20), rng.normal(-2, 0.2, 20)]
+    texts, fast, slow = make(fast_s, slow_s)
+    h = HybridDetector(fast, slow, agreement=1.0).fit(texts, Y, val_texts=texts, val_labels=Y)
+    slow.asked.clear()
+    pred, escalated = h.cascade(texts)
+    assert 0 < escalated.sum() < len(texts)
+    assert set(slow.asked) == {t for t, e in zip(texts, escalated, strict=True) if e}
+    fused = (h.score(texts) >= h.threshold).astype(int)
+    assert (pred == fused).mean() >= 0.95  # the cascade reproduces fusion
+    assert (pred == Y).all()
+
+
+def test_needs_validation_data():
+    texts, fast, slow = make([0.0, 1.0], [0.0, 1.0])
+    with pytest.raises(ValueError):
+        HybridDetector(fast, slow).fit(texts, [0, 1])
+
+
+def test_name():
+    _, fast, slow = make([0.0], [0.0])
+    assert HybridDetector(fast, slow).name == "hybrid_fast+slow"

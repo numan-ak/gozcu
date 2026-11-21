@@ -108,3 +108,27 @@ Changes to the original plan and the reasons behind them. Each entry feeds the
   multilingual model, and is the reference for the fine-tuned transformers (XLM-R, BERTurk) on
   Colab, which are expected to close the Turkish gap. A TF-IDF + embedding combination is
   tested before the detection service is built.
+
+## D-010 · 2026-11-21 · The detector is a cascade: TF-IDF + SVM first, MiniLM for the uncertain cases
+- **Setup:** `pidetect.models.hybrid`. Both scores are Platt-calibrated on validation and averaged
+  with a weight chosen on validation (fusion). In the cascade the SVM decides alone outside an
+  uncertain band (set so that it agrees with fusion on ≥ 99 % of the validation texts); only the
+  texts inside the band are also scored by MiniLM. Results: `docs/results/hybrid.md`.
+- **Finding 1, accuracy:** grouped 7-fold CV, F1 **93.2 ± 3.0 %** (fusion) and **92.7 ± 3.2 %**
+  (cascade), against 89.5 ± 7.3 % for SVM alone and 86.6 ± 2.9 % for MiniLM alone. Fusion is
+  better than SVM in 6 of 7 folds and lifts the worst fold from 74.3 to 87.3 %. Indirect-attack
+  recall rises from 77.8 ± 21.6 to 88.8 ± 9.9 %. The two families make different mistakes, so
+  together they beat both.
+- **Finding 2, Turkish:** Turkish F1 is 90.4 ± 6.4 % (fusion) and 89.9 ± 6.6 % (cascade): the
+  mean reaches NFR-01 (≥ 0.90) for the first time, though not in every fold.
+- **Finding 3, latency:** the cascade sends 12.6 ± 14.3 % of the texts to MiniLM across folds
+  (0.5 % on the fixed split). Expected mean cost ≈ 3 ms + 0.13 × 124 ms ≈ 19 ms, measured 3.7 ms
+  on the fixed split: NFR-03 (< 100 ms) is met, while fusion alone (127 ms) is not.
+- **Limits:** FPR on hard negatives does not improve (≈ 38 %); benign texts that talk *about*
+  instructions remain the main source of false alarms and the target of the next models.
+  Trained on Turkish only, the hybrid adds nothing on English (68.9 %): the weight is chosen on
+  the training language, where the SVM looks strong. On the fixed split fusion and cascade are
+  not significantly different from SVM (McNemar p = 0.62 / 0.48): the test split is too easy to
+  separate them, which is why D-008 uses grouped CV.
+- **Decision:** the detection service uses the cascade (TF-IDF + SVM → MiniLM). Fine-tuned
+  transformers (XLM-R, BERTurk) are evaluated next as a possible replacement for the second stage.

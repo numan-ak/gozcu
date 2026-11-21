@@ -80,3 +80,31 @@ Changes to the original plan and the reasons behind them. Each entry feeds the
 - **Decision:** R3 and the final report give grouped-CV mean ± sd as the headline numbers for
   every model; the fixed split is kept for per-slice analysis, error analysis and the McNemar
   test. `python -m pidetect.experiments.validation` reproduces both checks.
+
+## D-009 · 2026-11-21 · Embeddings: not better than TF-IDF overall, but steadier and cross-lingual
+- **Setup:** Two frozen multilingual encoders (paraphrase-multilingual-MiniLM-L12-v2,
+  multilingual-e5-small) + logistic regression, texts split into overlapping token windows,
+  mean + max pooling (`pidetect.models.embedding`). Same folds and split as D-008; TF-IDF + SVM
+  run alongside. Results: `docs/results/embeddings.md`.
+- **Finding 1, overall:** Grouped-CV F1 is a little *lower* than TF-IDF + SVM (MiniLM
+  86.6 ± 2.9 %, e5-small 87.1 ± 2.9 % vs 89.5 ± 7.3 %), and on the fixed split SVM is better with
+  a significant McNemar test (p < 0.001). But the spread across folds is less than half:
+  indirect-attack recall varies ± 6–7 points instead of ± 21.6. Embeddings depend less on which
+  templates happen to be in training; TF-IDF does very well on templates it has seen and badly
+  on some it has not.
+- **Finding 2, cross-lingual:** Trained on English only and tested on Turkish, TF-IDF + SVM
+  reaches F1 15.9 %; MiniLM 74.2 %. Turkish → English: 68.9 % vs 79.0 %. This is the gain a
+  multilingual encoder brings: attacks known in one language are recognised in the other.
+  e5-small transfers worse (59.7 % / 43.6 %) with almost no false positives, i.e. the threshold
+  picked on the source language is too strict for the other one. MiniLM was trained on
+  translation pairs (Reimers & Gurevych, 2020), which aligns the two languages more closely.
+- **Finding 3, hard negatives:** across folds MiniLM flags 24.9 ± 14.1 % of the hard negatives,
+  against 36.0 ± 12.3 % for SVM. (The fixed test split holds only 14 hard negatives, so its
+  per-slice figures move by 7 points per sample.)
+- **Requirements:** No model yet meets NFR-01 (Turkish F1 ≥ 0.90; best 84.3 %). The embeddings
+  miss NFR-03 (< 100 ms on CPU): 120–145 ms mean, ≈ 290 ms p95 on the development laptop
+  (Intel Core 7th generation, 2 cores); TF-IDF stays at ≈ 3 ms.
+- **Decision:** TF-IDF + SVM remains the fast first-stage model. MiniLM is kept as the
+  multilingual model, and is the reference for the fine-tuned transformers (XLM-R, BERTurk) on
+  Colab, which are expected to close the Turkish gap. A TF-IDF + embedding combination is
+  tested before the detection service is built.

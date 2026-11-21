@@ -24,3 +24,4 @@ Numbered as in the R2 report. Each entry notes where the project uses it.
 | 18 | Reimers, N., Gurevych, I. *Making Monolingual Sentence Embeddings Multilingual using Knowledge Distillation.* Proc. EMNLP 2020, pp. 4512–4525. | Multilingual sentence embeddings |
 | 19 | deepset. *prompt-injections* dataset (Apache-2.0). https://huggingface.co/datasets/deepset/prompt-injections (accessed 14.11.2026). | Public training data |
 | 20 | Wilson, E. B. *Probable Inference, the Law of Succession, and Statistical Inference.* Journal of the American Statistical Association 22(158):209–212, 1927. | 95 % confidence interval of the attack success rate |
+| 21 | Wang, L., Yang, N., Huang, X., Yang, L., Majumder, R., Wei, F. *Multilingual E5 Text Embeddings: A Technical Report.* arXiv:2402.05672, 2024. | Second embedding model (multilingual-e5-small); "query:" input prefix |

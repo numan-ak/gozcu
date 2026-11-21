@@ -12,7 +12,8 @@ venv/
 # data/generated/ is committed: small, produced by this project, no third-party licence
 data/raw/
 data/processed/
-/models/
+data/cache/
+models/
 *.pt
 *.bin
 *.safetensors

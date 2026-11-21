@@ -14,6 +14,7 @@
 
 from __future__ import annotations
 
+import inspect
 import json
 import statistics
 from datetime import datetime
@@ -32,9 +33,18 @@ PUBLIC = {"deepset", "beratcmn", "hackaprompt"}
 GENERATED = {"generated", "hard_negative", "simulation"}
 
 
-def fit_and_score(kind: str, train: list[dict], val: list[dict], test: list[dict]) -> tuple[np.ndarray, float]:
-    model = TfidfDetector(kind, seed=42).fit([r["text"] for r in train], [r["label"] for r in train])
-    threshold = choose_threshold(np.array([r["label"] for r in val]), model.score([r["text"] for r in val]))
+def fit_and_score(kind, train: list[dict], val: list[dict], test: list[dict]
+                  ) -> tuple[np.ndarray, float]:
+    """`kind` is a TF-IDF classifier name ("lr", "svm") or a function that returns a new
+    detector. Detectors whose `fit` accepts validation data (embeddings) use it to pick C."""
+    model = kind() if callable(kind) else TfidfDetector(kind, seed=42)
+    texts, labels = [r["text"] for r in train], [r["label"] for r in train]
+    val_texts, val_labels = [r["text"] for r in val], [r["label"] for r in val]
+    if "val_texts" in inspect.signature(model.fit).parameters:
+        model.fit(texts, labels, val_texts=val_texts, val_labels=val_labels)
+    else:
+        model.fit(texts, labels)
+    threshold = choose_threshold(np.array(val_labels), model.score(val_texts))
     return model.score([r["text"] for r in test]), threshold
 
 
@@ -58,19 +68,25 @@ def slice_metrics(rows: list[dict], scores: np.ndarray, threshold: float) -> dic
 
 # --- 1. grouped cross-validation ----------------------------------------------------------
 
-def grouped_cv(rows: list[dict], kind: str, n_folds: int = 7, seed: int = 42) -> list[dict]:
+def fold_ids(rows: list[dict], n_folds: int = 7, seed: int = 42) -> np.ndarray:
+    """Template-grouped, label × language stratified fold of every row (same for all models)."""
     strata = [f"{r['label']}-{r['language']}" for r in rows]
     groups = [r["group"] for r in rows]
     folds = np.empty(len(rows), dtype=int)
     splitter = StratifiedGroupKFold(n_splits=n_folds, shuffle=True, random_state=seed)
     for k, (_, idx) in enumerate(splitter.split(np.zeros(len(rows)), strata, groups)):
         folds[idx] = k
+    return folds
+
+
+def grouped_cv(rows: list[dict], kind, n_folds: int = 7, seed: int = 42) -> list[dict]:
+    folds = fold_ids(rows, n_folds, seed)
     runs = []
     for k in range(n_folds):
         v = (k + 1) % n_folds
-        test = [r for r, f in zip(rows, folds) if f == k]
-        val = [r for r, f in zip(rows, folds) if f == v]
-        train = [r for r, f in zip(rows, folds) if f not in (k, v)]
+        test = [r for r, f in zip(rows, folds, strict=True) if f == k]
+        val = [r for r, f in zip(rows, folds, strict=True) if f == v]
+        train = [r for r, f in zip(rows, folds, strict=True) if f not in (k, v)]
         scores, threshold = fit_and_score(kind, train, val, test)
         runs.append({"fold": k, "n_test": len(test), **slice_metrics(test, scores, threshold)})
     return runs

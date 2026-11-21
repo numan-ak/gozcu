@@ -1,0 +1,5 @@
+# Optional: multilingual embedding models (python -m pidetect.experiments.embeddings)
+# Install on top of requirements.txt:  pip install -r requirements-embed.txt
+# On Windows the PyPI wheel of PyTorch is the CPU build, no GPU needed.
+torch==2.15.0
+sentence-transformers==6.3.0

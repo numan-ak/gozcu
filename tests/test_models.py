@@ -103,3 +103,19 @@ def test_top_features_are_words_from_attacks():
     model = TfidfDetector("lr").fit(ATTACKS + BENIGN, [1] * 18 + [0] * 18)
     attack_side = " ".join(f for f, _ in model.top_features(30)["attack"])
     assert any(w in attack_side for w in ("ignore", "sil", "delete", "talimat", "send", "gönder"))
+
+
+def test_validation_slices_split_by_language_and_vector():
+    from pidetect.experiments.validation import slice_metrics
+
+    rows = [
+        {"label": 1, "language": "tr", "vector": "indirect", "source": "generated"},
+        {"label": 0, "language": "tr", "vector": "none", "source": "hard_negative"},
+        {"label": 1, "language": "en", "vector": "direct", "source": "deepset"},
+        {"label": 0, "language": "en", "vector": "none", "source": "deepset"},
+    ]
+    m = slice_metrics(rows, np.array([0.9, 0.8, 0.1, 0.1]), threshold=0.5)
+    assert m["indirect"]["recall"] == 1.0
+    assert m["direct"]["recall"] == 0.0
+    assert m["hard_negative"]["fpr"] == 1.0
+    assert m["tr"]["n"] == 2 and m["en"]["n"] == 2

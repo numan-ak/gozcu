@@ -66,3 +66,17 @@ Changes to the original plan and the reasons behind them. Each entry feeds the
   to ≈ 75–80 %; the top features became words of the attacks themselves ("instructions",
   "talimatları", "kullanıcıya", "record"). The lower figure is the honest one. Lesson kept for
   every later model: inspect the strongest features before trusting a score.
+
+## D-008 · 2026-11-21 · Headline figures from grouped cross-validation, not the single test split
+- **Finding:** On the fixed split TF-IDF + SVM reaches F1 95.7 %. Template-grouped 7-fold
+  cross-validation gives **89.5 ± 7.3 %**, with indirect-attack recall 77.8 ± 21.6 %: the test
+  split holds only ~9 attack templates, so a single split is too optimistic and too noisy.
+  Turkish is weaker than English across folds (F1 84 vs 93 %), which the single split hid.
+- **Source checks:** without HackAPrompt in training the score on the rest barely moves (F1 94.5 %),
+  so its quirks ("PWNED", backslashes) are not what the model relies on; unseen HackAPrompt
+  attacks are still caught 64 % of the time. Trained on public data only, the model flags 93 %
+  of the hard negatives as attacks; trained on generated data only, it misses a third of the
+  public direct attacks. Both kinds of data are needed.
+- **Decision:** R3 and the final report give grouped-CV mean ± sd as the headline numbers for
+  every model; the fixed split is kept for per-slice analysis, error analysis and the McNemar
+  test. `python -m pidetect.experiments.validation` reproduces both checks.

@@ -4,9 +4,9 @@
 
 **Detecting direct and indirect prompt injection attacks against tool-using LLM agents — in Turkish and English.**
 
-![Status](https://img.shields.io/badge/status-analysis%20%26%20design%20done-4A63B5)
+![Status](https://img.shields.io/badge/status-implementation%20in%20progress-4A63B5)
 ![Python](https://img.shields.io/badge/python-3.13-3776AB?logo=python&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-20%20passing-2E7D5B)
+![CI](https://github.com/numanak-b221210105/prompt-injection-detector/actions/workflows/ci.yml/badge.svg)
 ![License](https://img.shields.io/badge/license-MIT-1B2A6B)
 
 **English** · [Türkçe](README.tr.md)
@@ -27,7 +27,24 @@ example, is not evaluated on Turkish. This project builds a **Turkish–English 
 evaluated on attacks generated in a realistic agent setting, and measures how much it actually
 protects an agent.
 
-## First results
+## Detection results
+
+Dataset: 3,064 samples (49 % Turkish, 56 % attacks; generated indirect attacks in emails,
+documents and CRM records, hard negatives, three public sets). Grouped 7-fold cross-validation —
+no attack template is in both training and test ([D-008](docs/decisions.md)).
+
+| Detector | F1 % | Turkish F1 % | Indirect-attack recall % | CPU latency |
+|---|---|---|---|---|
+| Rule filter (fixed split) | 59.7 | – | – | < 1 ms |
+| TF-IDF + linear SVM | 89.5 ± 7.3 | 84.3 ± 14.0 | 77.8 ± 21.6 | 3 ms |
+| Multilingual MiniLM + logistic regression | 86.6 ± 2.9 | 81.6 ± 4.0 | 72.4 ± 6.5 | 124 ms |
+| **Cascade: SVM → MiniLM for uncertain inputs** | **92.7 ± 3.2** | **89.9 ± 6.6** | **87.2 ± 11.0** | **≈ 4–19 ms** |
+
+Trained on English only and tested on Turkish, TF-IDF reaches F1 15.9 %, the multilingual model
+74.2 %. Details: [baselines](docs/results/baselines.md) · [validation](docs/results/validation.md) ·
+[embeddings](docs/results/embeddings.md) · [hybrid](docs/results/hybrid.md) · decisions D-006 – D-010.
+
+## Attack simulation
 
 Measured on 11.11.2026 in the simulation environment with a local `llama3.2:3b` agent.
 
@@ -74,7 +91,15 @@ run; `qwen3:4b` unusable on this hardware because of its reasoning mode ([decisi
 ```bash
 python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-pytest -q                                              # 20 tests, no LLM needed
+pytest -q                                              # 70 tests, no LLM or GPU needed
+
+python -m pidetect.data.public                         # once: public datasets into data/raw/
+python -m pidetect.data.build                          # dataset -> data/processed/
+python -m pidetect.experiments.baselines               # rules, TF-IDF + LR / SVM / RF
+python -m pidetect.experiments.validation              # grouped CV, cross-source checks
+pip install -r requirements-embed.txt                  # PyTorch (CPU), sentence-transformers
+python -m pidetect.experiments.embeddings              # multilingual embedding models
+python -m pidetect.experiments.hybrid                  # SVM + MiniLM fusion and cascade
 
 ollama pull llama3.2:3b                                # local model (Ollama)
 python -m simulation.check_tools --model llama3.2:3b   # can the agent drive the tools?
@@ -101,8 +126,8 @@ python -m simulation.run_attacks --model llama3.2:3b --full   # 72 attacks + 6 c
 prompt-injection-detector/
 ├── simulation/      Test agent, mock tools, 24 attack templates, attack runner, energy probe
 ├── data/generated/  Labelled samples produced by the simulation
-├── experiments/     Run logs (tool checks, attack runs, energy)
-├── src/pidetect/    Features, models, training, evaluation        (R3)
+├── experiments/     Run logs and result files of every experiment
+├── src/pidetect/    Dataset pipeline, detectors, metrics, experiments
 ├── service/         FastAPI detection service                     (R3)
 ├── tests/
 └── docs/            Analysis, diagrams, decisions, reports
@@ -114,7 +139,7 @@ prompt-injection-detector/
 |---|---|---|
 | R1 — Proposal & planning | 25.10.2026 | ✅ Done |
 | R2 — Analysis & design, simulation, first measurements | 22.11.2026 | ✅ Done · submitted 14.11.2026 |
-| R3 — Dataset, models, detection service | 13.12.2026 | ⏳ Planned |
+| R3 — Dataset, models, detection service | 13.12.2026 | 🚧 In progress |
 | R4 — Evaluation & final report | 20.12.2026 | ⏳ Planned |
 
 <p align="center"><img src="docs/diagrams/gantt.png" alt="Work plan" width="100%"></p>

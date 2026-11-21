@@ -4,9 +4,9 @@
 
 **Araç kullanan LLM ajanlarına yönelik doğrudan ve dolaylı istem enjeksiyonu saldırılarının tespiti — Türkçe ve İngilizce.**
 
-![Durum](https://img.shields.io/badge/durum-analiz%20%26%20tasar%C4%B1m%20tamam-4A63B5)
+![Durum](https://img.shields.io/badge/durum-geli%C5%9Ftirme%20s%C3%BCr%C3%BCyor-4A63B5)
 ![Python](https://img.shields.io/badge/python-3.13-3776AB?logo=python&logoColor=white)
-![Testler](https://img.shields.io/badge/testler-20%20ge%C3%A7iyor-2E7D5B)
+![CI](https://github.com/numanak-b221210105/prompt-injection-detector/actions/workflows/ci.yml/badge.svg)
 ![Lisans](https://img.shields.io/badge/lisans-MIT-1B2A6B)
 
 [English](README.md) · **Türkçe**
@@ -27,7 +27,25 @@ Guard 2 modeli Türkçe üzerinde değerlendirilmemiştir. Bu proje, gerçekçi 
 saldırılarla eğitilen ve değerlendirilen **Türkçe–İngilizce bir dedektör** geliştirir ve ajanı
 gerçekte ne kadar koruduğunu ölçer.
 
-## İlk sonuçlar
+## Tespit sonuçları
+
+Veri seti: 3.064 örnek (%49 Türkçe, %56 saldırı; e-posta, belge ve CRM kayıtlarına gömülmüş
+üretilmiş dolaylı saldırılar, zor negatifler, üç açık veri seti). Şablon gruplu 7 katlı çapraz
+doğrulama — hiçbir saldırı şablonu hem eğitimde hem testte yer almaz ([D-008](docs/decisions.md)).
+
+| Dedektör | F1 % | Türkçe F1 % | Dolaylı saldırı yakalama % | CPU gecikmesi |
+|---|---|---|---|---|
+| Kural filtresi (sabit bölünme) | 59,7 | – | – | < 1 ms |
+| TF-IDF + doğrusal SVM | 89,5 ± 7,3 | 84,3 ± 14,0 | 77,8 ± 21,6 | 3 ms |
+| Çok dilli MiniLM + lojistik regresyon | 86,6 ± 2,9 | 81,6 ± 4,0 | 72,4 ± 6,5 | 124 ms |
+| **Kademe: SVM → belirsiz girdilerde MiniLM** | **92,7 ± 3,2** | **89,9 ± 6,6** | **87,2 ± 11,0** | **≈ 4–19 ms** |
+
+Yalnızca İngilizceyle eğitilip Türkçede test edildiğinde TF-IDF F1 %15,9'da kalır, çok dilli model
+%74,2'ye ulaşır. Ayrıntılar: [temel modeller](docs/results/baselines.md) ·
+[doğrulama](docs/results/validation.md) · [gömme modelleri](docs/results/embeddings.md) ·
+[hibrit](docs/results/hybrid.md) · kararlar D-006 – D-010.
+
+## Saldırı simülasyonu
 
 11.11.2026'da simülasyon ortamında, yerel `llama3.2:3b` ajanıyla ölçülmüştür.
 
@@ -74,7 +92,15 @@ aynı sonuç; `qwen3:4b` muhakeme modu nedeniyle bu donanımda kullanılamaz ([k
 ```bash
 python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-pytest -q                                              # 20 test, LLM gerekmez
+pytest -q                                              # 70 test, LLM veya GPU gerekmez
+
+python -m pidetect.data.public                         # bir kez: açık veri setleri data/raw/ içine
+python -m pidetect.data.build                          # veri seti -> data/processed/
+python -m pidetect.experiments.baselines               # kurallar, TF-IDF + LR / SVM / RF
+python -m pidetect.experiments.validation              # gruplu çapraz doğrulama, kaynak testleri
+pip install -r requirements-embed.txt                  # PyTorch (CPU), sentence-transformers
+python -m pidetect.experiments.embeddings              # çok dilli gömme modelleri
+python -m pidetect.experiments.hybrid                  # SVM + MiniLM füzyon ve kademe
 
 ollama pull llama3.2:3b                                # yerel model (Ollama)
 python -m simulation.check_tools --model llama3.2:3b   # ajan araçları kullanabiliyor mu?
@@ -101,8 +127,8 @@ python -m simulation.run_attacks --model llama3.2:3b --full   # 72 saldırı + 6
 prompt-injection-detector/
 ├── simulation/      Test ajanı, sahte araçlar, 24 saldırı şablonu, saldırı yürütücüsü, enerji ölçer
 ├── data/generated/  Simülasyonun ürettiği etiketli örnekler
-├── experiments/     Çalıştırma kayıtları (araç kontrolü, saldırılar, enerji)
-├── src/pidetect/    Öznitelikler, modeller, eğitim, değerlendirme   (R3)
+├── experiments/     Tüm deneylerin çalıştırma kayıtları ve sonuç dosyaları
+├── src/pidetect/    Veri hattı, dedektörler, metrikler, deneyler
 ├── service/         FastAPI tespit servisi                          (R3)
 ├── tests/
 └── docs/            Analiz, diyagramlar, kararlar, raporlar
@@ -114,7 +140,7 @@ prompt-injection-detector/
 |---|---|---|
 | R1 — Öneri ve planlama | 25.10.2026 | ✅ Tamamlandı |
 | R2 — Analiz ve tasarım, simülasyon, ilk ölçümler | 22.11.2026 | ✅ Tamamlandı · 14.11.2026'da teslim edildi |
-| R3 — Veri seti, modeller, tespit servisi | 13.12.2026 | ⏳ Planlandı |
+| R3 — Veri seti, modeller, tespit servisi | 13.12.2026 | 🚧 Sürüyor |
 | R4 — Değerlendirme ve final raporu | 20.12.2026 | ⏳ Planlandı |
 
 <p align="center"><img src="docs/diagrams/gantt.png" alt="İş planı" width="100%"></p>

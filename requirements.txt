@@ -7,5 +7,11 @@ matplotlib==3.11.2
 # Public datasets (python -m pidetect.data.public)
 datasets==5.2.0
 
+# Detection service (python -m service)
+fastapi==0.165.0
+uvicorn==0.54.0
+pydantic==2.14.4
+
 # Tests
 pytest==9.1.1
+httpx2==2.16.0

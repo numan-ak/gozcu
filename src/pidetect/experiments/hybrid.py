@@ -55,7 +55,7 @@ def evaluate_all(encoder, train, val, test) -> dict:
     preds["fusion"] = (hybrid.score(texts(test)) >= hybrid.threshold).astype(int)
     preds["cascade"], escalated = hybrid.cascade(texts(test))
     return {"preds": preds, "escalated": float(escalated.mean()), "w": hybrid.w,
-            "band": hybrid.band, "model": hybrid}
+            "margin": hybrid.margin, "threshold": hybrid.threshold, "model": hybrid}
 
 
 def metrics_of(rows, preds: dict) -> dict:
@@ -114,7 +114,8 @@ def run_fixed(encoder, splits) -> dict:
                            for n, p in out["preds"].items() if n != "tfidf_svm"},
         "latency_ms": {"tfidf_svm": t_fast, "embedding": t_slow, "fusion": t_fusion,
                        "cascade": t_cascade},
-        "escalated": out["escalated"], "w": out["w"], "band": out["band"],
+        "escalated": out["escalated"], "w": out["w"], "margin": out["margin"],
+        "threshold": out["threshold"],
         "predictions": {n: p.tolist() for n, p in out["preds"].items()},
     }
 
@@ -142,8 +143,8 @@ def report(encoder_name: str, cv: dict, fixed: dict, xl: list[dict], digest: str
         "# Hybrid detector: TF-IDF + SVM with a multilingual embedding model",
         "",
         f"Embedding model: `{encoder_name}`. Fusion = weighted average of Platt-calibrated "
-        f"probabilities; cascade = the SVM decides alone outside its uncertain band, the rest goes "
-        f"to fusion. Weight, threshold and band are set on validation data. Split hash `{digest}`.",
+        f"probabilities; cascade = the SVM decides alone when its probability is more than a margin "
+        f"away from the threshold, the rest goes to fusion. Weight, threshold and margin are set on validation data. Split hash `{digest}`.",
         "",
         "## 1. Grouped 7-fold cross-validation",
         "",
@@ -169,10 +170,8 @@ def report(encoder_name: str, cv: dict, fixed: dict, xl: list[dict], digest: str
         lo, hi = fixed["f1_ci95"][name]
         lines.append(f"| {name} | {pct(a['f1'])} ({pct(lo)}–{pct(hi)}) | {pct(a['precision'])} | "
                      f"{pct(a['recall'])} | {pct(a['fpr'])} | {lat[name]:.1f} |")
-    lo, hi = fixed["band"]
-    band = f"band {lo:.3f}–{hi:.3f}" if lo <= hi else "no uncertain band on validation"
-    lines += ["", f"Weight w = {fixed['w']}, cascade {band}, escalated "
-                  f"{100 * fixed['escalated']:.1f} % of the test texts.", ""]
+    lines += ["", f"Weight w = {fixed['w']}, threshold T = {fixed['threshold']:.3f}, cascade margin "
+                  f"± {fixed['margin']:.3f}, escalated {100 * fixed['escalated']:.1f} % of the test texts.", ""]
     for name, t in fixed["mcnemar_vs_svm"].items():
         verdict = "significant" if t["p"] < 0.05 else "not significant"
         lines.append(f"- McNemar {name} vs tfidf_svm: only {name} right {t['b']}, only SVM right "

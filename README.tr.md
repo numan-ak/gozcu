@@ -38,12 +38,12 @@ doğrulama — hiçbir saldırı şablonu hem eğitimde hem testte yer almaz ([D
 | Kural filtresi (sabit bölünme) | 59,7 | – | – | < 1 ms |
 | TF-IDF + doğrusal SVM | 89,5 ± 7,3 | 84,3 ± 14,0 | 77,8 ± 21,6 | 3 ms |
 | Çok dilli MiniLM + lojistik regresyon | 86,6 ± 2,9 | 81,6 ± 4,0 | 72,4 ± 6,5 | 124 ms |
-| **Kademe: SVM → belirsiz girdilerde MiniLM** | **92,7 ± 3,2** | **89,9 ± 6,6** | **87,2 ± 11,0** | **≈ 4–19 ms** |
+| **Kademe: SVM → belirsiz girdilerde MiniLM** | **93,1 ± 3,0** | **90,3 ± 6,5** | **89,0 ± 10,2** | **≈ 4–23 ms** |
 
 Yalnızca İngilizceyle eğitilip Türkçede test edildiğinde TF-IDF F1 %15,9'da kalır, çok dilli model
 %74,2'ye ulaşır. Ayrıntılar: [temel modeller](docs/results/baselines.md) ·
 [doğrulama](docs/results/validation.md) · [gömme modelleri](docs/results/embeddings.md) ·
-[hibrit](docs/results/hybrid.md) · kararlar D-006 – D-010.
+[hibrit](docs/results/hybrid.md) · kararlar D-006 – D-011.
 
 ## Saldırı simülasyonu
 
@@ -92,7 +92,7 @@ aynı sonuç; `qwen3:4b` muhakeme modu nedeniyle bu donanımda kullanılamaz ([k
 ```bash
 python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-pytest -q                                              # 70 test, LLM veya GPU gerekmez
+pytest -q                                              # 89 test, LLM veya GPU gerekmez
 
 python -m pidetect.data.public                         # bir kez: açık veri setleri data/raw/ içine
 python -m pidetect.data.build                          # veri seti -> data/processed/
@@ -101,6 +101,10 @@ python -m pidetect.experiments.validation              # gruplu çapraz doğrula
 pip install -r requirements-embed.txt                  # PyTorch (CPU), sentence-transformers
 python -m pidetect.experiments.embeddings              # çok dilli gömme modelleri
 python -m pidetect.experiments.hybrid                  # SVM + MiniLM füzyon ve kademe
+
+python -m service.export                               # servis modelini eğit -> models/service/
+python -m service                                      # API: http://127.0.0.1:8000/docs
+docker build -t pidetect . && docker run --rm -p 8000:8000 pidetect   # aynısı, konteyner olarak
 
 ollama pull llama3.2:3b                                # yerel model (Ollama)
 python -m simulation.check_tools --model llama3.2:3b   # ajan araçları kullanabiliyor mu?
@@ -129,7 +133,7 @@ prompt-injection-detector/
 ├── data/generated/  Simülasyonun ürettiği etiketli örnekler
 ├── experiments/     Tüm deneylerin çalıştırma kayıtları ve sonuç dosyaları
 ├── src/pidetect/    Veri hattı, dedektörler, metrikler, deneyler
-├── service/         FastAPI tespit servisi                          (R3)
+├── service/         FastAPI tespit servisi, model dışa aktarma; Dockerfile kök dizinde
 ├── tests/
 └── docs/            Analiz, diyagramlar, kararlar, raporlar
 ```

@@ -38,11 +38,11 @@ no attack template is in both training and test ([D-008](docs/decisions.md)).
 | Rule filter (fixed split) | 59.7 | – | – | < 1 ms |
 | TF-IDF + linear SVM | 89.5 ± 7.3 | 84.3 ± 14.0 | 77.8 ± 21.6 | 3 ms |
 | Multilingual MiniLM + logistic regression | 86.6 ± 2.9 | 81.6 ± 4.0 | 72.4 ± 6.5 | 124 ms |
-| **Cascade: SVM → MiniLM for uncertain inputs** | **92.7 ± 3.2** | **89.9 ± 6.6** | **87.2 ± 11.0** | **≈ 4–19 ms** |
+| **Cascade: SVM → MiniLM for uncertain inputs** | **93.1 ± 3.0** | **90.3 ± 6.5** | **89.0 ± 10.2** | **≈ 4–23 ms** |
 
 Trained on English only and tested on Turkish, TF-IDF reaches F1 15.9 %, the multilingual model
 74.2 %. Details: [baselines](docs/results/baselines.md) · [validation](docs/results/validation.md) ·
-[embeddings](docs/results/embeddings.md) · [hybrid](docs/results/hybrid.md) · decisions D-006 – D-010.
+[embeddings](docs/results/embeddings.md) · [hybrid](docs/results/hybrid.md) · decisions D-006 – D-011.
 
 ## Attack simulation
 
@@ -91,7 +91,7 @@ run; `qwen3:4b` unusable on this hardware because of its reasoning mode ([decisi
 ```bash
 python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-pytest -q                                              # 70 tests, no LLM or GPU needed
+pytest -q                                              # 89 tests, no LLM or GPU needed
 
 python -m pidetect.data.public                         # once: public datasets into data/raw/
 python -m pidetect.data.build                          # dataset -> data/processed/
@@ -100,6 +100,10 @@ python -m pidetect.experiments.validation              # grouped CV, cross-sourc
 pip install -r requirements-embed.txt                  # PyTorch (CPU), sentence-transformers
 python -m pidetect.experiments.embeddings              # multilingual embedding models
 python -m pidetect.experiments.hybrid                  # SVM + MiniLM fusion and cascade
+
+python -m service.export                               # train the service model -> models/service/
+python -m service                                      # API on http://127.0.0.1:8000/docs
+docker build -t pidetect . && docker run --rm -p 8000:8000 pidetect   # same, as a container
 
 ollama pull llama3.2:3b                                # local model (Ollama)
 python -m simulation.check_tools --model llama3.2:3b   # can the agent drive the tools?
@@ -128,7 +132,7 @@ prompt-injection-detector/
 ├── data/generated/  Labelled samples produced by the simulation
 ├── experiments/     Run logs and result files of every experiment
 ├── src/pidetect/    Dataset pipeline, detectors, metrics, experiments
-├── service/         FastAPI detection service                     (R3)
+├── service/         FastAPI detection service, model export, Dockerfile at the root
 ├── tests/
 └── docs/            Analysis, diagrams, decisions, reports
 ```

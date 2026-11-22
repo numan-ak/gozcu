@@ -1,0 +1,14 @@
+# Only src/, service/, models/service/ and requirements-service.txt go into the image
+.git
+.github
+.venv
+**/__pycache__
+.pytest_cache
+data
+docs
+experiments
+simulation
+tests
+models/*
+!models/service
+*.md

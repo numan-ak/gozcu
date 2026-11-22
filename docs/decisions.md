@@ -132,3 +132,32 @@ Changes to the original plan and the reasons behind them. Each entry feeds the
   separate them, which is why D-008 uses grouped CV.
 - **Decision:** the detection service uses the cascade (TF-IDF + SVM → MiniLM). Fine-tuned
   transformers (XLM-R, BERTurk) are evaluated next as a possible replacement for the second stage.
+
+## D-011 · 2026-11-22 · Detection service: one self-contained model folder, cascade margin around the threshold
+- **Problem 1:** FR-26 asks for a threshold that can change without retraining. The cascade of
+  D-010 used a fixed band of first-stage scores, learned for one threshold; moving the threshold
+  would have left the band in the wrong place.
+- **Decision 1:** the cascade now escalates texts whose first-stage probability lies within
+  `± margin` of the threshold `T` (margin learned on validation, same ≥ 99 % agreement rule).
+  Clear-cut texts keep the first-stage probability, escalated ones the fused one, and every
+  decision is `score ≥ T`. Changing `T` moves the margin with it. Re-run with this rule
+  (`docs/results/hybrid.md`): grouped-CV F1 **93.1 ± 3.0 %** (was 92.7 ± 3.2), Turkish F1
+  **90.3 ± 6.5 %**, indirect recall 89.0 ± 10.2 %, 15.2 ± 16.1 % of texts escalated
+  (≈ 3 ms + 0.15 × 130 ms ≈ 23 ms expected). The cascade now matches fusion (93.2 ± 3.0 %).
+  On the fixed split the learned margin is narrow (± 0.010) and no test text is escalated, so
+  there the cascade equals the SVM — another sign that this split is too easy (D-008).
+- **Problem 2:** the Docker image must run offline and with one command (NFR-09), and must not
+  keep anything a caller sends (NFR-05), while MiniLM normally downloads at first use and the
+  embedding cache writes vectors of every text to disk.
+- **Decision 2:** `python -m service.export` trains the cascade with the experiment protocol and
+  writes `models/service/`: the fitted detector, a copy of the MiniLM weights and `meta.json`
+  (version, threshold, margin, split hash, test results). The image copies this folder, runs with
+  `HF_HUB_OFFLINE=1`, as a non-root user, with PyTorch CPU only. On load the embedding cache is
+  switched off; the service has no request log and errors never echo the text.
+- **Impact:** `docker run -p 8000:8000 pidetect` is the whole deployment; `/health` reports
+  which model is served and its measured test results. The model folder (~0.5 GB) is not in git
+  (`/models/`), so the image is built locally from an exported model, not in CI.
+- **Problem met:** the first container answered `503 UnsupportedOperation`. The model exported on
+  Windows had pickled the encoder's cache folder as a `WindowsPath`, which Python on Linux refuses
+  to create. The encoder now stores paths as plain strings when pickled (test added), and the
+  service prints the reason when loading fails instead of only reporting it through `/health`.

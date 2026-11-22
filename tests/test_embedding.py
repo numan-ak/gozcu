@@ -160,3 +160,14 @@ def test_known_encoders_and_e5_prefix():
     assert set(ENCODERS) >= {"minilm", "e5-small", "e5-base"}
     assert make_encoder("e5-small").prefix == "query: "
     assert make_encoder("minilm").prefix == ""
+
+
+def test_pickled_encoder_holds_no_platform_paths(encoder):
+    """A model exported on Windows must load in the Linux container (D-011)."""
+    import pickle
+    from pathlib import Path, PureWindowsPath
+
+    state = encoder.__getstate__()
+    assert not any(isinstance(v, (Path, PureWindowsPath)) for v in state.values())
+    restored = pickle.loads(pickle.dumps(encoder))
+    assert isinstance(restored.cache_dir, Path) and restored.cache_dir == encoder.cache_dir

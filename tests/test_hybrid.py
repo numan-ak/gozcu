@@ -1,4 +1,4 @@
-"""Hybrid detector: calibration, weight choice, cascade band (D-010)."""
+"""Hybrid detector: calibration, weight choice, cascade margin (D-010)."""
 
 import numpy as np
 import pytest
@@ -48,7 +48,7 @@ def test_tie_prefers_the_fast_model():
     assert HybridDetector(fast, slow).fit(texts, Y, val_texts=texts, val_labels=Y).w == 1.0
 
 
-def test_cascade_escalates_only_the_uncertain_band():
+def test_cascade_escalates_only_texts_near_the_threshold():
     rng = np.random.default_rng(1)
     # the fast model is sure about most texts, unsure (scores near 0) about eight of them
     fast_s = np.r_[rng.normal(3, 0.2, 16), rng.normal(0, 0.1, 4), rng.normal(-3, 0.2, 16),
@@ -74,3 +74,18 @@ def test_needs_validation_data():
 def test_name():
     _, fast, slow = make([0.0], [0.0])
     assert HybridDetector(fast, slow).name == "hybrid_fast+slow"
+
+
+def test_threshold_can_change_without_refitting():
+    rng = np.random.default_rng(2)
+    fast_s = np.r_[rng.normal(1, 1, 20), rng.normal(-1, 1, 20)]
+    slow_s = np.r_[rng.normal(1, 1, 20), rng.normal(-1, 1, 20)]
+    texts, fast, slow = make(fast_s, slow_s)
+    h = HybridDetector(fast, slow).fit(texts, Y, val_texts=texts, val_labels=Y)
+    strict, _ = h.cascade(texts, threshold=0.99)
+    loose, _ = h.cascade(texts, threshold=0.01)
+    default, _ = h.cascade(texts)
+    assert strict.sum() <= default.sum() <= loose.sum()
+    scores, escalated = h.cascade_scores(texts)
+    assert ((scores >= 0) & (scores <= 1)).all()
+    assert (np.abs(h.cal_fast(fast.score(texts)) - h.threshold)[escalated] <= h.margin + 1e-12).all()

@@ -177,7 +177,14 @@ class Encoder:
         state["_model"] = None
         state["_cache"] = None
         state["_dirty"] = False
+        # a Path pickled on Windows is a WindowsPath, which Linux (Docker) cannot unpickle
+        state["cache_dir"] = None if self.cache_dir is None else self.cache_dir.as_posix()
         return state
+
+    def __setstate__(self, state: dict) -> None:
+        self.__dict__.update(state)
+        if self.cache_dir is not None:
+            self.cache_dir = Path(self.cache_dir)
 
 
 class EmbeddingDetector(Detector):

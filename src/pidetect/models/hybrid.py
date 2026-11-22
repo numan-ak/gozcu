@@ -9,11 +9,13 @@ regression fitted on the validation data), then ``p = w · p_fast + (1 − w) ·
 ``w`` is chosen on validation (average precision, ties go to the fast model), and so is the
 decision threshold (best F1 with FPR ≤ 5 %, as for every model).
 
-**Cascade.** The fast model decides alone when it is clearly sure; only texts in its uncertain
-band are sent to the embedding model and decided by the fused score. The band is set on
-validation so that outside it the fast model agrees with the fused decision on at least
-``agreement`` (99 %) of the texts. The share of escalated texts gives the expected latency:
-``t_fast + share · t_slow``.
+**Cascade.** Both models are calibrated to probabilities, so one threshold ``T`` serves both.
+The fast model decides alone when its probability is clearly away from ``T``; texts within
+``± margin`` of it are also scored by the embedding model and decided by the fused score. The
+margin is the smallest one for which, outside it, the fast model agrees with the fused decision on
+at least ``agreement`` (99 %) of the validation texts. Because the margin is defined around ``T``,
+the threshold can be changed later (stricter or looser, FR-26) without recomputing anything. The
+share of escalated texts gives the expected latency: ``t_fast + share · t_slow``.
 """
 
 from __future__ import annotations
@@ -49,7 +51,7 @@ class HybridDetector(Detector):
         self.name = f"hybrid_{fast.name}+{slow.name}"
         self.w: float | None = None
         self.threshold: float | None = None
-        self.band: tuple[float, float] = (0.0, 1.0)
+        self.margin: float = 1.0
 
     # ------------------------------------------------------------------ training
     def fit(self, texts, labels, val_texts=None, val_labels=None):
@@ -71,16 +73,18 @@ class HybridDetector(Detector):
         self.w = float(max(w for w, v in ap.items() if v >= best - 1e-9))  # ties: prefer the fast model
         fused = self.w * pf + (1 - self.w) * ps
         self.threshold = choose_threshold(yv, fused)
-        self.band = self._band(pf, fused >= self.threshold)
+        self.margin = self._margin(pf, fused >= self.threshold)
         return self
 
-    def _band(self, pf: np.ndarray, decision: np.ndarray) -> tuple[float, float]:
-        """[lo, hi] of fast-model probabilities where the fast model alone is not trusted."""
-        tail = 1.0 - self.agreement
-        pos, neg = pf[decision], pf[~decision]
-        lo = float(np.quantile(pos, tail)) if len(pos) else 1.0
-        hi = float(np.quantile(neg, 1.0 - tail)) if len(neg) else 0.0
-        return lo, hi
+    def _margin(self, pf: np.ndarray, decision: np.ndarray) -> float:
+        """Smallest distance from T outside which the fast model alone matches fusion."""
+        distance = np.abs(pf - self.threshold)
+        agrees = (pf >= self.threshold) == decision
+        for m in np.r_[0.0, np.unique(distance)]:
+            outside = distance > m
+            if not outside.any() or agrees[outside].mean() >= self.agreement:
+                return float(m)
+        return float(distance.max())  # pragma: no cover - the loop always returns
 
     # ------------------------------------------------------------------ scoring
     def score(self, texts):
@@ -90,18 +94,23 @@ class HybridDetector(Detector):
         ps = self.cal_slow(self.slow.score(texts))
         return self.w * pf + (1 - self.w) * ps
 
-    def cascade(self, texts) -> tuple[np.ndarray, np.ndarray]:
-        """Decisions and which texts were escalated to the slow model."""
+    def cascade_scores(self, texts) -> tuple[np.ndarray, np.ndarray]:
+        """Attack probability per text and which texts went to the slow model.
+
+        Clear-cut texts keep the fast model's probability; escalated ones get the fused one.
+        """
         texts = list(texts)
         pf = self.cal_fast(self.fast.score(texts))
-        lo, hi = self.band
-        if lo > hi:  # no uncertain band: the fast model alone, cut halfway between the two
-            return (pf >= (lo + hi) / 2).astype(int), np.zeros(len(texts), dtype=bool)
-        pred = (pf > hi).astype(int)
-        escalate = (pf >= lo) & (pf <= hi)
+        escalate = np.abs(pf - self.threshold) <= self.margin
+        scores = pf.copy()
         if escalate.any():
             idx = np.flatnonzero(escalate)
             ps = self.cal_slow(self.slow.score([texts[i] for i in idx]))
-            fused = self.w * pf[idx] + (1 - self.w) * ps
-            pred[idx] = (fused >= self.threshold).astype(int)
-        return pred, escalate
+            scores[idx] = self.w * pf[idx] + (1 - self.w) * ps
+        return scores, escalate
+
+    def cascade(self, texts, threshold: float | None = None) -> tuple[np.ndarray, np.ndarray]:
+        """Decisions (1 = attack) and which texts were escalated."""
+        scores, escalate = self.cascade_scores(texts)
+        t = self.threshold if threshold is None else threshold
+        return (scores >= t).astype(int), escalate

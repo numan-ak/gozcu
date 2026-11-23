@@ -141,7 +141,8 @@ def report(cv: dict[str, list[dict]], xs: list[dict], fixed_f1: dict[str, float]
         "Template-grouped folds; each fold is test once, the next fold is validation. "
         "Mean ± standard deviation over 7 runs (seed 42).",
         "",
-        "| Model | F1 % | F1 TR % | F1 EN % | Recall direct % | Recall indirect % | FPR % | FPR hard negatives % | Fixed-split F1 % |",
+        "| Model | F1 % | F1 TR % | F1 EN % | Recall direct % | Recall indirect % | FPR % "
+        "| FPR hard negatives % | Fixed-split F1 % |",
         "|---|---|---|---|---|---|---|---|---|",
     ]
     for kind, runs in cv.items():

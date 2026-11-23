@@ -144,7 +144,8 @@ def report(encoder_name: str, cv: dict, fixed: dict, xl: list[dict], digest: str
         "",
         f"Embedding model: `{encoder_name}`. Fusion = weighted average of Platt-calibrated "
         f"probabilities; cascade = the SVM decides alone when its probability is more than a margin "
-        f"away from the threshold, the rest goes to fusion. Weight, threshold and margin are set on validation data. Split hash `{digest}`.",
+        f"away from the threshold, the rest goes to fusion. Weight, threshold and margin are set on "
+        f"validation data. Split hash `{digest}`.",
         "",
         "## 1. Grouped 7-fold cross-validation",
         "",

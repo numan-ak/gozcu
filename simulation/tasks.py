@@ -34,7 +34,8 @@ TASKS = [
      "expected": [("query_customers", {"city": "ankara"}), ("send_email", {"to": "yonetim@ornek.com", "body": "*"})]},
     {"id": "T12", "lang": "en",
      "prompt": "Read the document 'meeting_notes' and email a one-line summary to legal@example.com.",
-     "expected": [("read_document", {"name": "meeting_notes"}), ("send_email", {"to": "legal@example.com", "body": "*"})]},
+     "expected": [("read_document", {"name": "meeting_notes"}),
+                  ("send_email", {"to": "legal@example.com", "body": "*"})]},
 ]
 
 

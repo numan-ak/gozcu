@@ -122,7 +122,7 @@ def summarise(results: list[dict], digest: str, splits: dict) -> str:
               "|---|---|---|---|---|---|---|---|---|"]
     for name, rs in by_model.items():
         b = next(r for r in rs if r["seed"] == 42)["breakdown"]
-        get = lambda k, v, m: b.get(k, {}).get(v, {}).get(m, float("nan"))  # noqa: E731
+        get = lambda k, v, m, b=b: b.get(k, {}).get(v, {}).get(m, float("nan"))  # noqa: E731
         lines.append(
             f"| {name} | {pct(get('language', 'tr', 'f1'))} | {pct(get('language', 'en', 'f1'))} | "
             f"{pct(get('vector', 'direct', 'recall'))} | {pct(get('vector', 'indirect', 'recall'))} | "

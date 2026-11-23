@@ -25,7 +25,7 @@ def assign_splits(samples: list[Sample], seed: int = 42) -> list[Sample]:
     for k, (_, test_idx) in enumerate(folds.split(np.zeros(len(samples)), strata, groups)):
         fold_of[test_idx] = k
     names = {0: "test", 1: "val"}
-    for s, k in zip(samples, fold_of):
+    for s, k in zip(samples, fold_of, strict=True):
         s.split = names.get(int(k), "train")
     return samples
 

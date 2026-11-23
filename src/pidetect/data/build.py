@@ -54,7 +54,7 @@ def stats(samples: list[Sample], cleaning: dict, public_counts: dict, digest: st
         f"Turkish {tr} ({tr / n:.0%}) · split hash `{digest}`",
         f"\nCleaning: {cleaning['input']} in → {cleaning['exact_duplicates']} exact and "
         f"{cleaning['near_duplicates']} near duplicates removed → {cleaning['output']} out.",
-        f"\nPublic sources loaded: " + ", ".join(f"{k} {v}" for k, v in public_counts.items()),
+        "\nPublic sources loaded: " + ", ".join(f"{k} {v}" for k, v in public_counts.items()),
         "\n## By split\n",
         "| split | benign | attack | total | Turkish |\n|---|---|---|---|---|",
     ]

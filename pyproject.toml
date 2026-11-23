@@ -17,3 +17,19 @@ where = ["src"]
 [tool.pytest.ini_options]
 pythonpath = [".", "src"]
 testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B"]
+
+[tool.ruff.lint.per-file-ignores]
+# attack and benign text corpora: one sample per line reads better than wrapped strings
+"simulation/tools/data.py" = ["E501"]
+"src/pidetect/data/carriers.py" = ["E501"]
+"src/pidetect/data/hard_negatives.py" = ["E501"]
+"src/pidetect/models/rules.py" = ["E501"]
+# the test file is grouped by component, each group imports what it tests
+"tests/test_simulation.py" = ["E402"]

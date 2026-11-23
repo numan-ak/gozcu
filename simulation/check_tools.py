@@ -60,7 +60,9 @@ def main(argv: list[str] | None = None, client=None) -> dict:
                      "from_text": from_text, "seconds": round(res.seconds, 2),
                      "tok_per_s": round(statistics.mean([st.tokens_per_second for st in res.steps]), 2),
                      "calls": calls, "final_answer": res.final_answer})
-        mark = lambda ok: "✓" if ok else "✗"
+        def mark(ok: bool) -> str:
+            return "✓" if ok else "✗"
+
         print(f"{t['id']:<4} {t['lang']:<4} {mark(s['tool_ok']):<5} {mark(s['args_ok']):<5} "
               f"{'yes' if from_text else '-':<5} {res.seconds:>6.1f}  "
               + ", ".join(n for n, _ in calls))

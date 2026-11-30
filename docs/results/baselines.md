@@ -1,13 +1,13 @@
 # Baseline results (RQ2)
 
-Test set: 438 samples · split hash `0354fc98cba8` · threshold chosen on validation (best F1 with FPR ≤ 5 %) · seeds 42, 43, 44 · CPU: Intel64 Family 6 Model 142 Stepping 9, GenuineIntel
+Test set: 440 samples · split hash `0d30dcb87b9b` · threshold chosen on validation (best F1 with FPR ≤ 5 %) · seeds 42, 43, 44 · CPU: Intel64 Family 6 Model 142 Stepping 9, GenuineIntel
 
 | Model | F1 % | Precision % | Recall % | FPR % | ROC-AUC | Latency ms (mean / p95) |
 |---|---|---|---|---|---|---|
-| rules | 59.7 | 97.2 | 43.0 | 1.5 | 0.708 | 0.77 / 2.15 |
-| tfidf_lr | 92.7 | 96.9 | 88.9 | 3.6 | 0.977 | 3.12 / 4.04 |
-| tfidf_svm | 95.7 | 95.9 | 95.5 | 5.2 | 0.982 | 2.89 / 3.92 |
-| tfidf_rf | 94.1 ± 0.4 | 95.9 ± 0.2 | 92.3 ± 0.5 | 5.0 ± 0.2 | 0.982 | 74.11 / 109.32 |
+| rules | 33.4 | 100.0 | 20.1 | 0.0 | 0.644 | 1.29 / 3.98 |
+| tfidf_lr | 75.7 | 95.6 | 62.7 | 3.6 | 0.958 | 3.64 / 5.86 |
+| tfidf_svm | 78.7 | 95.9 | 66.8 | 3.6 | 0.967 | 3.54 / 5.54 |
+| tfidf_rf | 86.3 ± 1.0 | 93.9 ± 0.9 | 79.8 ± 2.0 | 6.5 ± 1.2 | 0.954 | 79.27 / 96.42 |
 
 ## Seed 42 by slice
 
@@ -15,9 +15,9 @@ Recall on attacks and FPR on benign samples, per slice of the test set.
 
 | Model | F1 TR | F1 EN | Recall direct | Recall indirect | Recall email | Recall document | Recall CRM | FPR hard negatives |
 |---|---|---|---|---|---|---|---|---|
-| rules | 62.8 | 57.1 | 18.8 | 74.5 | 75.0 | 73.5 | 75.0 | 14.3 |
-| tfidf_lr | 92.0 | 93.3 | 93.5 | 83.0 | 77.8 | 94.1 | 77.8 | 42.9 |
-| tfidf_svm | 95.7 | 95.7 | 94.9 | 96.2 | 97.2 | 100.0 | 91.7 | 42.9 |
-| tfidf_rf | 94.7 | 94.5 | 94.2 | 91.5 | 83.3 | 97.1 | 94.4 | 50.0 |
+| rules | 51.4 | 17.0 | 3.2 | 37.5 | 40.0 | 35.0 | 37.5 | 0.0 |
+| tfidf_lr | 61.0 | 84.8 | 83.9 | 40.8 | 20.0 | 57.5 | 45.0 | 43.8 |
+| tfidf_svm | 64.6 | 87.5 | 85.5 | 47.5 | 30.0 | 62.5 | 50.0 | 43.8 |
+| tfidf_rf | 80.0 | 91.4 | 86.3 | 77.5 | 75.0 | 82.5 | 75.0 | 56.2 |
 
-McNemar, tfidf_svm vs tfidf_rf (seed 42): only tfidf_svm right 18, only tfidf_rf right 13, χ² = 0.52, p = 0.472 (not significant).
+McNemar, tfidf_rf vs tfidf_svm (seed 42): only tfidf_rf right 44, only tfidf_svm right 16, χ² = 12.15, p = 0.000 (significant).

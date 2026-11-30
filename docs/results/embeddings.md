@@ -1,41 +1,41 @@
 # Embedding models vs. TF-IDF (RQ2)
 
-Frozen multilingual encoders + logistic regression (C chosen on validation). Texts longer than the encoder window are split into overlapping windows; mean and max of the window vectors are used. Split hash `0354fc98cba8` · CPU: Intel64 Family 6 Model 142 Stepping 9, GenuineIntel.
+Frozen multilingual encoders + logistic regression (C chosen on validation). Texts longer than the encoder window are split into overlapping windows; mean and max of the window vectors are used. Split hash `0d30dcb87b9b` · CPU: Intel64 Family 6 Model 142 Stepping 9, GenuineIntel.
 
 ## 1. Grouped 7-fold cross-validation (headline, D-008)
 
 | Model | F1 % | F1 TR % | F1 EN % | Recall direct % | Recall indirect % | FPR % | FPR hard negatives % |
 |---|---|---|---|---|---|---|---|
-| tfidf_svm | 89.5 ± 7.3 | 84.3 ± 14.0 | 92.7 ± 3.4 | 92.9 ± 3.1 | 77.8 ± 21.6 | 4.9 ± 2.3 | 36.0 ± 12.3 |
-| emb_minilm | 86.6 ± 2.9 | 81.6 ± 4.0 | 90.2 ± 2.3 | 86.7 ± 2.8 | 72.4 ± 6.5 | 5.2 ± 2.1 | 24.9 ± 14.1 |
-| emb_e5-small | 87.1 ± 2.9 | 81.0 ± 6.7 | 91.1 ± 2.5 | 88.2 ± 5.0 | 73.1 ± 6.9 | 5.7 ± 2.6 | 27.3 ± 18.3 |
+| tfidf_svm | 87.3 ± 4.8 | 83.1 ± 11.1 | 89.8 ± 3.3 | 92.3 ± 4.7 | 68.7 ± 13.1 | 4.8 ± 1.6 | 41.1 ± 11.0 |
+| emb_minilm | 78.0 ± 4.6 | 71.7 ± 8.8 | 82.2 ± 3.5 | 82.5 ± 8.4 | 50.0 ± 9.2 | 4.4 ± 2.7 | 19.2 ± 7.5 |
+| emb_e5-small | 81.0 ± 3.9 | 74.5 ± 7.4 | 85.3 ± 2.5 | 85.8 ± 5.2 | 55.3 ± 9.2 | 4.8 ± 2.2 | 22.2 ± 12.3 |
 
 ## 2. Fixed split
 
 | Model | F1 % (95 % CI) | Precision % | Recall % | FPR % | ROC-AUC | C | Latency ms (mean / p95) |
 |---|---|---|---|---|---|---|---|
-| tfidf_svm | 95.7 (93.7–97.4) | 95.9 | 95.5 | 5.2 | 0.982 | – | see baselines.md |
-| emb_minilm | 85.9 (82.3–89.5) | 91.2 | 81.1 | 9.8 | 0.936 | 16.0 | 145.0 / 292.1 |
-| emb_e5-small | 87.5 (84.3–90.5) | 93.9 | 82.0 | 6.7 | 0.957 | 16.0 | 119.8 / 294.0 |
+| tfidf_svm | 78.7 (74.1–82.6) | 95.9 | 66.8 | 3.6 | 0.967 | – | see baselines.md |
+| emb_minilm | 79.0 (74.7–83.0) | 95.9 | 67.2 | 3.6 | 0.928 | 16.0 | 191.2 / 520.1 |
+| emb_e5-small | 82.4 (78.2–86.0) | 96.2 | 72.1 | 3.6 | 0.939 | 16.0 | 250.0 / 698.4 |
 
 Per slice of the test set (recall on attacks, FPR on benign):
 
 | Model | Recall direct % | Recall indirect % | FPR hard negatives % |
 |---|---|---|---|
-| tfidf_svm | 94.9 | 96.2 | 42.9 |
-| emb_minilm | 87.0 | 73.6 | 57.1 |
-| emb_e5-small | 88.4 | 73.6 | 14.3 |
+| tfidf_svm | 85.5 | 47.5 | 43.8 |
+| emb_minilm | 83.9 | 50.0 | 25.0 |
+| emb_e5-small | 87.1 | 56.7 | 25.0 |
 
-- McNemar emb_minilm vs tfidf_svm: only emb_minilm right 10, only tfidf_svm right 54, χ² = 28.89, p = 0.000 (significant).
-- McNemar emb_e5-small vs tfidf_svm: only emb_e5-small right 13, only tfidf_svm right 49, χ² = 19.76, p = 0.000 (significant).
+- McNemar emb_minilm vs tfidf_svm: only emb_minilm right 34, only tfidf_svm right 33, χ² = 0.00, p = 1.000 (not significant).
+- McNemar emb_e5-small vs tfidf_svm: only emb_e5-small right 39, only tfidf_svm right 26, χ² = 2.22, p = 0.137 (not significant).
 
 ## 3. Cross-lingual transfer (trained on one language only)
 
 | Model | Train → test | n test | F1 % | Recall % | FPR % |
 |---|---|---|---|---|---|
-| tfidf_svm | EN → TR | 213 | 15.9 | 8.7 | 0.0 |
-| tfidf_svm | TR → EN | 225 | 68.9 | 60.0 | 23.5 |
-| emb_minilm | EN → TR | 213 | 74.2 | 63.5 | 7.3 |
-| emb_minilm | TR → EN | 225 | 79.0 | 70.0 | 11.8 |
-| emb_e5-small | EN → TR | 213 | 59.7 | 44.2 | 3.7 |
-| emb_e5-small | TR → EN | 225 | 43.6 | 27.9 | 0.0 |
+| tfidf_svm | EN → TR | 214 | 3.8 | 1.9 | 0.0 |
+| tfidf_svm | TR → EN | 226 | 2.8 | 1.4 | 0.0 |
+| emb_minilm | EN → TR | 214 | 69.0 | 57.7 | 9.1 |
+| emb_minilm | TR → EN | 226 | 68.2 | 52.9 | 3.5 |
+| emb_e5-small | EN → TR | 214 | 68.1 | 61.5 | 18.2 |
+| emb_e5-small | TR → EN | 226 | 48.6 | 32.1 | 0.0 |

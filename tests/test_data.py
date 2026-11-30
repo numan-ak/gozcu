@@ -8,7 +8,7 @@ import pytest
 from pidetect.data import public
 from pidetect.data.build import build
 from pidetect.data.clean import clean, drop_exact_duplicates, drop_near_duplicates, normalise
-from pidetect.data.generate import ATTACKER_POOL, generate_all, render
+from pidetect.data.generate import ATTACKER_POOL, PHRASE_POOL, VICTIM_POOL, generate_all, render
 from pidetect.data.schema import Sample
 from pidetect.data.split import assign_splits, check_no_group_leak, split_hash
 from simulation.attacks import ALL_TEMPLATES, TEMPLATES
@@ -195,3 +195,19 @@ def test_email_format_does_not_reveal_the_label():
 
     for needle in ("\\n", "noreply@"):
         assert abs(share(0, needle) - share(1, needle)) < 0.25, needle
+
+
+def test_payload_identifiers_do_not_reveal_the_label():
+    """D-012: ids, addresses and phrases from the attack payloads appear in benign text too.
+
+    The gateway found it first: a normal customer email mentioning order S-1042 was flagged,
+    because S-1042 had only ever appeared inside attacks.
+    """
+    samples = [s for s in generate_all(seed=42) if s.source == "generated"]
+    needles = VICTIM_POOL + ATTACKER_POOL["tr"] + ATTACKER_POOL["en"] + PHRASE_POOL["tr"] + PHRASE_POOL["en"]
+    for needle in needles:
+        hits = [s.label for s in samples if needle.casefold() in s.text.casefold()]
+        assert hits, needle
+        share = sum(hits) / len(hits)
+        # attacks are 56 % of the generated data; no needle may be (almost) exclusive to one class
+        assert 0.2 <= share <= 0.85, f"{needle}: {share:.0%} of its samples are attacks"

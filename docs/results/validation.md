@@ -6,15 +6,15 @@ Template-grouped folds; each fold is test once, the next fold is validation. Mea
 
 | Model | F1 % | F1 TR % | F1 EN % | Recall direct % | Recall indirect % | FPR % | FPR hard negatives % | Fixed-split F1 % |
 |---|---|---|---|---|---|---|---|---|
-| tfidf_lr | 87.0 ± 7.4 | 81.2 ± 12.6 | 90.7 ± 4.3 | 91.6 ± 3.6 | 69.6 ± 19.5 | 4.2 ± 1.6 | 36.0 ± 10.3 | 92.7 |
-| tfidf_svm | 89.5 ± 7.3 | 84.3 ± 14.0 | 92.7 ± 3.4 | 92.9 ± 3.1 | 77.8 ± 21.6 | 4.9 ± 2.3 | 36.0 ± 12.3 | 95.7 |
+| tfidf_lr | 86.7 ± 4.9 | 82.4 ± 10.4 | 89.2 ± 4.4 | 90.9 ± 5.5 | 68.1 ± 12.6 | 4.8 ± 1.3 | 43.1 ± 9.0 | 75.7 |
+| tfidf_svm | 87.3 ± 4.8 | 83.1 ± 11.1 | 89.8 ± 3.3 | 92.3 ± 4.7 | 68.7 ± 13.1 | 4.8 ± 1.6 | 41.1 ± 11.0 | 78.7 |
 
 ## 2. Cross-source generalisation (TF-IDF + SVM, fixed split)
 
 | Trained on | Tested on | n test | F1 % | Recall % | FPR % |
 |---|---|---|---|---|---|
-| all sources | full test set | 438 | 95.7 | 95.5 | 5.2 |
-| without HackAPrompt | HackAPrompt attacks (unseen source) | 50 | – | 64.0 | – |
-| without HackAPrompt | test without HackAPrompt | 388 | 94.5 | 93.8 | 4.6 |
-| public data only | indirect attacks + hard negatives | 120 | 94.2 | 100.0 | 92.9 |
-| generated data only | public direct attacks + benign prompts | 201 | 74.1 | 68.8 | 27.6 |
+| all sources | full test set | 440 | 78.7 | 66.8 | 3.6 |
+| without HackAPrompt | HackAPrompt attacks (unseen source) | 62 | – | 62.9 | – |
+| without HackAPrompt | test without HackAPrompt | 378 | 76.2 | 64.3 | 4.1 |
+| public data only | indirect attacks + hard negatives | 136 | 94.1 | 100.0 | 93.8 |
+| generated data only | public direct attacks + benign prompts | 187 | 60.2 | 47.7 | 15.8 |

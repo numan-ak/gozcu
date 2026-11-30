@@ -21,6 +21,8 @@ testpaths = ["tests"]
 [tool.ruff]
 line-length = 120
 target-version = "py313"
+# drawing scripts for the documentation figures: long SVG strings, not part of the application
+extend-exclude = ["docs/diagrams/src"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "B"]

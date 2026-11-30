@@ -29,21 +29,25 @@ gerçekte ne kadar koruduğunu ölçer.
 
 ## Tespit sonuçları
 
-Veri seti: 3.064 örnek (%49 Türkçe, %56 saldırı; e-posta, belge ve CRM kayıtlarına gömülmüş
+Veri seti: 3.075 örnek (%49 Türkçe, %56 saldırı; e-posta, belge ve CRM kayıtlarına gömülmüş
 üretilmiş dolaylı saldırılar, zor negatifler, üç açık veri seti). Şablon gruplu 7 katlı çapraz
 doğrulama — hiçbir saldırı şablonu hem eğitimde hem testte yer almaz ([D-008](docs/decisions.md)).
 
 | Dedektör | F1 % | Türkçe F1 % | Dolaylı saldırı yakalama % | CPU gecikmesi |
 |---|---|---|---|---|
-| Kural filtresi (sabit bölünme) | 59,7 | – | – | < 1 ms |
-| TF-IDF + doğrusal SVM | 89,5 ± 7,3 | 84,3 ± 14,0 | 77,8 ± 21,6 | 3 ms |
-| Çok dilli MiniLM + lojistik regresyon | 86,6 ± 2,9 | 81,6 ± 4,0 | 72,4 ± 6,5 | 124 ms |
-| **Kademe: SVM → belirsiz girdilerde MiniLM** | **93,1 ± 3,0** | **90,3 ± 6,5** | **89,0 ± 10,2** | **≈ 4–23 ms** |
+| Kural filtresi (sabit bölünme) | 33,4 | – | – | < 1 ms |
+| TF-IDF + doğrusal SVM | 87,3 ± 4,8 | 83,1 ± 11,1 | 68,7 ± 13,1 | 4 ms |
+| Çok dilli MiniLM + lojistik regresyon | 78,0 ± 4,6 | 71,7 ± 8,8 | 50,0 ± 9,2 | 190–270 ms |
+| **Kademe: SVM → belirsiz girdilerde MiniLM** | **91,5 ± 1,7** | **90,3 ± 4,5** | **81,9 ± 5,5** | **≈ 25–170 ms** |
 
-Yalnızca İngilizceyle eğitilip Türkçede test edildiğinde TF-IDF F1 %15,9'da kalır, çok dilli model
-%74,2'ye ulaşır. Ayrıntılar: [temel modeller](docs/results/baselines.md) ·
+Sonuçlar veri setindeki D-012 düzeltmesinden sonraki değerlerdir (saldırı yüklerindeki kimlikler
+artık etiketi ele vermiyor). Kademenin gecikmesi ikinci aşamaya gönderilen girdi oranına bağlıdır
+(çapraz doğrulamada %8, sabit bölünmede %33).
+
+Yalnızca İngilizceyle eğitilip Türkçede test edildiğinde TF-IDF F1 %3,8'de kalır, çok dilli model
+%69,0'a ulaşır. Ayrıntılar: [temel modeller](docs/results/baselines.md) ·
 [doğrulama](docs/results/validation.md) · [gömme modelleri](docs/results/embeddings.md) ·
-[hibrit](docs/results/hybrid.md) · kararlar D-006 – D-011.
+[hibrit](docs/results/hybrid.md) · kararlar D-006 – D-012.
 
 ## Saldırı simülasyonu
 

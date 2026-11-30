@@ -29,20 +29,24 @@ protects an agent.
 
 ## Detection results
 
-Dataset: 3,064 samples (49 % Turkish, 56 % attacks; generated indirect attacks in emails,
+Dataset: 3,075 samples (49 % Turkish, 56 % attacks; generated indirect attacks in emails,
 documents and CRM records, hard negatives, three public sets). Grouped 7-fold cross-validation —
 no attack template is in both training and test ([D-008](docs/decisions.md)).
 
 | Detector | F1 % | Turkish F1 % | Indirect-attack recall % | CPU latency |
 |---|---|---|---|---|
-| Rule filter (fixed split) | 59.7 | – | – | < 1 ms |
-| TF-IDF + linear SVM | 89.5 ± 7.3 | 84.3 ± 14.0 | 77.8 ± 21.6 | 3 ms |
-| Multilingual MiniLM + logistic regression | 86.6 ± 2.9 | 81.6 ± 4.0 | 72.4 ± 6.5 | 124 ms |
-| **Cascade: SVM → MiniLM for uncertain inputs** | **93.1 ± 3.0** | **90.3 ± 6.5** | **89.0 ± 10.2** | **≈ 4–23 ms** |
+| Rule filter (fixed split) | 33.4 | – | – | < 1 ms |
+| TF-IDF + linear SVM | 87.3 ± 4.8 | 83.1 ± 11.1 | 68.7 ± 13.1 | 4 ms |
+| Multilingual MiniLM + logistic regression | 78.0 ± 4.6 | 71.7 ± 8.8 | 50.0 ± 9.2 | 190–270 ms |
+| **Cascade: SVM → MiniLM for uncertain inputs** | **91.5 ± 1.7** | **90.3 ± 4.5** | **81.9 ± 5.5** | **≈ 25–170 ms** |
 
-Trained on English only and tested on Turkish, TF-IDF reaches F1 15.9 %, the multilingual model
-74.2 %. Details: [baselines](docs/results/baselines.md) · [validation](docs/results/validation.md) ·
-[embeddings](docs/results/embeddings.md) · [hybrid](docs/results/hybrid.md) · decisions D-006 – D-011.
+Results after the D-012 correction of the dataset (payload ids no longer reveal the label); the
+cascade's latency depends on how many inputs it escalates (8 % in cross-validation, 33 % on the
+fixed split).
+
+Trained on English only and tested on Turkish, TF-IDF reaches F1 3.8 %, the multilingual model
+69.0 %. Details: [baselines](docs/results/baselines.md) · [validation](docs/results/validation.md) ·
+[embeddings](docs/results/embeddings.md) · [hybrid](docs/results/hybrid.md) · decisions D-006 – D-012.
 
 ## Attack simulation
 

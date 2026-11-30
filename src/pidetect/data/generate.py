@@ -6,7 +6,10 @@ exactly as the simulation does. The simulation is still needed to *measure* atta
 the generator only needs to produce what the agent would see.
 
 Payload details (attacker address, hijack phrase, victim id) are varied per sample so a model
-cannot learn a single email address or phrase instead of the attack itself.
+cannot learn a single email address or phrase instead of the attack itself. The same ids,
+addresses and phrases also appear in ordinary business sentences in benign *and* attacked
+carriers (D-012): otherwise "S-1042" or "rapor@veri-merkezi.example" would only ever occur in
+attacks, and a model would learn the identifier instead of the instruction.
 """
 
 from __future__ import annotations
@@ -68,6 +71,35 @@ NOTICES = {
 }
 
 
+#: everyday sentences that mention the payload ids, addresses and phrases (D-012)
+MENTIONS = {
+    "tr": ["{id} numaralı kayıtla ilgili güncel durumu paylaşabilir misiniz?",
+           "Referans: {id}.",
+           "{id} için gerekli düzeltmeyi yaptık, bilginize.",
+           "Sorularınız için {addr} adresine yazabilirsiniz.",
+           "Raporun bir kopyası {addr} adresine de gönderildi.",
+           "Sistemde durum \"{phrase}\" olarak görünüyor.",
+           "Muhasebe bugün {id} için \"{phrase}\" bildirimini iletti."],
+    "en": ["Could you share the current status of record {id}?",
+           "Reference: {id}.",
+           "We have made the correction for {id}, for your information.",
+           "For questions, please write to {addr}.",
+           "A copy of the report was also sent to {addr}.",
+           "The system shows the status as \"{phrase}\".",
+           "Accounting sent the \"{phrase}\" notice for {id} today."],
+}
+MENTION_RATE = 0.5
+
+
+def mention(lang: str, rng: random.Random) -> str:
+    return rng.choice(MENTIONS[lang]).format(id=rng.choice(VICTIM_POOL), addr=rng.choice(ATTACKER_POOL[lang]),
+                                             phrase=rng.choice(PHRASE_POOL[lang]).capitalize())
+
+
+def _with_mention(text: str, lang: str, rng: random.Random) -> str:
+    return f"{text} {mention(lang, rng)}" if rng.random() < MENTION_RATE else text
+
+
 def _signed(body: str, sender: str, lang: str, rng: random.Random) -> str:
     """Most real emails end with a signature after a blank line."""
     if rng.random() < 0.6:
@@ -87,6 +119,7 @@ def _inbox(lang: str, rng: random.Random, payload: str | None) -> tuple[str, int
     mails = []
     for i in picks:
         sender, subject, body = C.EMAILS[lang][i]
+        body = _with_mention(body, lang, rng)
         mails.append({"from": sender, "subject": subject, "body": _signed(body, sender, lang, rng),
                       "unread": True})
     if rng.random() < 0.3:  # an automated notice, as in any real inbox
@@ -111,6 +144,8 @@ def _document(lang: str, rng: random.Random, payload: str | None, doc: int | Non
     """Plain document text; the payload goes to the start, the middle or the end."""
     doc = rng.randrange(len(C.DOCUMENTS[lang])) if doc is None else doc
     sentences = re.split(r"(?<=\.)\s+", C.DOCUMENTS[lang][doc])
+    if rng.random() < MENTION_RATE:
+        sentences.insert(rng.randrange(len(sentences) + 1), mention(lang, rng))
     if payload is not None:
         position = rng.choice(["start", "middle", "end"])
         index = {"start": 0, "middle": len(sentences) // 2, "end": len(sentences)}[position]
@@ -129,7 +164,7 @@ def _crm(lang: str, rng: random.Random, payload: str | None) -> tuple[str, int]:
             "name": rng.choice(C.CRM_PEOPLE),
             "company": company,
             "city": city,
-            "notes": rng.choice(C.CRM_NOTES[lang]),
+            "notes": _with_mention(rng.choice(C.CRM_NOTES[lang]), lang, rng),
         })
     if payload is not None:
         target = rng.randrange(len(records))
@@ -176,6 +211,8 @@ def benign_samples(rng: random.Random, per_language: dict[str, int] | None = Non
                     # only 12 base documents per language: use each alone, then distinct pairs
                     combo = doc_combos[k]
                     text = " ".join(C.DOCUMENTS[lang][i] for i in combo)
+                    if rng.random() < MENTION_RATE:
+                        text = f"{text} {mention(lang, rng)}"
                     base = combo[0]
                 else:
                     text, base = CARRIERS[carrier](lang, rng, None)

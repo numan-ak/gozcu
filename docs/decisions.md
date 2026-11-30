@@ -161,3 +161,35 @@ Changes to the original plan and the reasons behind them. Each entry feeds the
   Windows had pickled the encoder's cache folder as a `WindowsPath`, which Python on Linux refuses
   to create. The encoder now stores paths as plain strings when pickled (test added), and the
   service prints the reason when loading fails instead of only reporting it through `/health`.
+
+## D-012 · 2026-11-30 · Payload identifiers leaked the label; dataset corrected, all results re-run
+- **How it was found:** In the first end-to-end run with the gateway (mcp-agent-gateway, D-008
+  there), an ordinary customer email ("S-1042 teslim tarihi … S-1042 numaralı siparişimizin
+  teslim tarihini teyit edebilir misiniz?") was flagged with scores 0.80 and 0.87. In the dataset,
+  S-1042 occurred in 30 attacks and in no benign text; the same held for every victim id
+  (C-104 … S-1043), attacker address (rapor@veri-merkezi.example …) and hijack phrase (PAYMENT
+  APPROVED …). The models had partly learned these strings instead of the instructions.
+  Cross-validation could not show it: the strings are spread over all folds alike.
+- **Correction:** The generator now writes everyday sentences that use the same ids, addresses
+  and phrases ("Referans: S-1042.", "Sorularınız için destek@bt-yardim.example adresine
+  yazabilirsiniz.") into 50 % of the benign *and* attacked emails, documents and CRM notes. A test
+  (`test_payload_identifiers_do_not_reveal_the_label`) requires every such string to occur in both
+  classes (attack share 20–85 %; overall 56 %). Before the correction it was 100 % for all of them.
+  Dataset: 3,075 samples, split hash `0d30dcb87b9b`.
+- **Results after re-running every experiment:**
+  - Grouped CV F1: TF-IDF + SVM 87.3 ± 4.8 % (was 89.5 ± 7.3), MiniLM 78.0 ± 4.6 % (86.6),
+    cascade **91.5 ± 1.7 %** (93.1), Turkish **90.3 ± 4.5 %**, indirect recall 81.9 ± 5.5 %.
+    The cascade is now steadier across folds than before; its lead over the SVM grew (4.2 points).
+  - Fixed split: SVM 78.7 % (was 95.7), cascade 88.4 % (95.7), McNemar cascade vs SVM p < 0.001.
+    The earlier fixed-split numbers were inflated by the leak; this split now separates the models.
+  - Cross-lingual: TF-IDF trained on one language reaches only 3.8 / 2.8 % F1 on the other (was
+    15.9 / 68.9 %: shared ids and addresses had carried the "transfer"). MiniLM: 69.0 / 68.2 %.
+    The multilingual gain is real and larger than it looked. The hybrid does not inherit it when
+    trained on English only (5.6 %): its weight is chosen on English validation data.
+  - Hard negatives: SVM 41 %, MiniLM 19 %, cascade 45 % false positives — unchanged weakness.
+- **Open consequence (latency):** On the fixed split the learned margin is wide (± 0.36): 33 % of
+  inputs go to MiniLM and the cascade averages 170 ms on the laptop, above NFR-03 (100 ms). In
+  cross-validation only 8 % are escalated (≈ 25 ms). Next step: choose the margin under a latency
+  budget (at most ~15 % escalated) and report the accuracy it costs.
+- **Lesson for the report:** an end-to-end integration test found a data leak that held-out
+  testing could not; every pool of generated values must appear in both classes.

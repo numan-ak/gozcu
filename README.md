@@ -38,15 +38,15 @@ no attack template is in both training and test ([D-008](docs/decisions.md)).
 | Rule filter (fixed split) | 33.4 | – | – | < 1 ms |
 | TF-IDF + linear SVM | 87.3 ± 4.8 | 83.1 ± 11.1 | 68.7 ± 13.1 | 4 ms |
 | Multilingual MiniLM + logistic regression | 78.0 ± 4.6 | 71.7 ± 8.8 | 50.0 ± 9.2 | 190–270 ms |
-| **Cascade: SVM → MiniLM for uncertain inputs** | **91.5 ± 1.7** | **90.3 ± 4.5** | **81.9 ± 5.5** | **≈ 25–170 ms** |
+| **Cascade: SVM → MiniLM for uncertain inputs (≤ 15 % escalated)** | **91.6 ± 1.5** | **90.5 ± 4.3** | **82.2 ± 5.1** | **≈ 10–86 ms** |
 
-Results after the D-012 correction of the dataset (payload ids no longer reveal the label); the
-cascade's latency depends on how many inputs it escalates (8 % in cross-validation, 33 % on the
-fixed split).
+Results after the D-012 correction of the dataset (payload ids no longer reveal the label). The
+cascade sends at most about 15 % of inputs to MiniLM (latency budget, D-013); on the fixed split
+it reaches F1 89.1 % at 86 ms per request on a laptop CPU.
 
 Trained on English only and tested on Turkish, TF-IDF reaches F1 3.8 %, the multilingual model
 69.0 %. Details: [baselines](docs/results/baselines.md) · [validation](docs/results/validation.md) ·
-[embeddings](docs/results/embeddings.md) · [hybrid](docs/results/hybrid.md) · decisions D-006 – D-012.
+[embeddings](docs/results/embeddings.md) · [hybrid](docs/results/hybrid.md) · decisions D-006 – D-013.
 
 ## Attack simulation
 

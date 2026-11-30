@@ -89,3 +89,20 @@ def test_threshold_can_change_without_refitting():
     scores, escalated = h.cascade_scores(texts)
     assert ((scores >= 0) & (scores <= 1)).all()
     assert (np.abs(h.cal_fast(fast.score(texts)) - h.threshold)[escalated] <= h.margin + 1e-12).all()
+
+
+def test_latency_budget_caps_the_escalated_share():
+    rng = np.random.default_rng(3)
+    y = np.array([1] * 100 + [0] * 100)
+    fast_s = np.r_[rng.normal(0.4, 1, 100), rng.normal(-0.4, 1, 100)]  # a weak, often unsure model
+    slow_s = np.r_[rng.normal(2, 0.5, 100), rng.normal(-2, 0.5, 100)]
+    texts, fast, slow = make(fast_s, slow_s)
+    h = HybridDetector(fast, slow).fit(texts, y, val_texts=texts, val_labels=y)
+    _, wide = h.cascade(texts)
+    m = h.margin_for(0.15)
+    _, narrow = h.cascade(texts, margin=m)
+    assert m <= h.margin and narrow.mean() <= 0.15 + 1e-9 <= wide.mean()
+    assert h.margin_for(1.0) == h.margin  # never wider than the agreement margin
+    assert h.margin_for(0.0) == 0.0
+    with pytest.raises(ValueError):
+        h.margin_for(1.5)

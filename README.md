@@ -11,6 +11,8 @@
 
 **English** · [Türkçe](README.tr.md)
 
+**▶ Try it in your browser: [numanak-b221210105.github.io/gozcu](https://numanak-b221210105.github.io/gozcu/)** (first cascade stage, runs on your device, nothing is uploaded)
+
 </div>
 
 ---
@@ -54,7 +56,7 @@ Trained on English only and tested on Turkish, TF-IDF reaches F1 3.8 %, the mult
 
 <p align="center"><img src="docs/media/console.svg" alt="Detection console design prototype" width="100%"></p>
 
-A design prototype of a demo console on top of the detection service. The response fields match `POST /detect`; the values on the screen are an example.
+The console design. The [browser demo](https://numanak-b221210105.github.io/gozcu/) implements it with the first cascade stage; the response fields match `POST /detect` and the values on this image are an example.
 
 ## Attack simulation
 

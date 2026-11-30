@@ -11,6 +11,8 @@
 
 [English](README.md) · **Türkçe**
 
+**▶ Tarayıcıda deneyin: [numanak-b221210105.github.io/gozcu](https://numanak-b221210105.github.io/gozcu/)** (kaskadın ilk aşaması, cihazınızda çalışır, hiçbir veri gönderilmez)
+
 </div>
 
 ---
@@ -56,7 +58,7 @@ Yalnızca İngilizceyle eğitilip Türkçede test edildiğinde TF-IDF F1 %3,8'de
 
 <p align="center"><img src="docs/media/console.svg" alt="Tespit konsolu tasarım prototipi" width="100%"></p>
 
-Tespit servisinin üzerinde çalışacak bir demo konsolunun tasarım prototipi. Yanıt alanları `POST /detect` ile aynıdır; ekrandaki değerler örnektir.
+Konsolun tasarımı. [Tarayıcı demosu](https://numanak-b221210105.github.io/gozcu/) bunu kaskadın ilk aşamasıyla uygular; yanıt alanları `POST /detect` ile aynıdır, bu görseldeki değerler örnektir.
 
 ## Saldırı simülasyonu
 

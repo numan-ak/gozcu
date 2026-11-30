@@ -1,0 +1,53 @@
+name: Deploy browser demo to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      PYTHONPATH: src
+      HF_TOKEN: ${{ secrets.HF_TOKEN }}   # optional: lets the gated HackAPrompt subset download too
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements.txt
+      - name: Public datasets (gated sets are skipped without a token)
+        run: python -m pidetect.data.public
+        continue-on-error: true
+      - name: Build the dataset
+        run: python -m pidetect.data.build
+      - name: Train and export the browser model
+        run: python web/demo/export_model.py
+      - name: Assemble the site
+        run: |
+          mkdir site
+          cp web/demo/index.html web/demo/detector.js web/demo/model.json site/
+          touch site/.nojekyll
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

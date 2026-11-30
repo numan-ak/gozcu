@@ -31,3 +31,6 @@ wandb/
 Thumbs.db
 .vscode/
 .idea/
+
+# Browser demo model: trained by the Pages workflow
+web/demo/model.json

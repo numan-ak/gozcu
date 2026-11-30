@@ -1,12 +1,14 @@
 <div align="center">
 
-# Prompt Injection Detector
+# Gözcü
+
+**Prompt Injection Detector**
 
 **Araç kullanan LLM ajanlarına yönelik doğrudan ve dolaylı istem enjeksiyonu saldırılarının tespiti — Türkçe ve İngilizce.**
 
-![Durum](https://img.shields.io/badge/durum-geli%C5%9Ftirme%20s%C3%BCr%C3%BCyor-4A63B5)
+![Durum](https://img.shields.io/badge/durum-aktif%20geli%C5%9Ftirme-4A63B5)
 ![Python](https://img.shields.io/badge/python-3.13-3776AB?logo=python&logoColor=white)
-![CI](https://github.com/numanak-b221210105/prompt-injection-detector/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/numanak-b221210105/gozcu/actions/workflows/ci.yml/badge.svg)
 ![Lisans](https://img.shields.io/badge/lisans-MIT-1B2A6B)
 
 [English](README.md) · **Türkçe**
@@ -75,7 +77,7 @@ aynı sonuç; `qwen3:4b` muhakeme modu nedeniyle bu donanımda kullanılamaz ([k
 
 ## Nasıl çalışır
 
-<p align="center"><img src="docs/diagrams/architecture.png" alt="Sistem mimarisi" width="100%"></p>
+<p align="center"><img src="docs/diagrams/architecture.svg" alt="Sistem mimarisi" width="100%"></p>
 
 1. Yerel açık kaynak bir LLM üzerinde çalışan **test ajanı** zararsız bir görev alır, ör. *"okunmamış e-postalarımı özetle"*.
 2. **Sahte araçları** çağırır: e-posta, belge, CRM, e-posta gönderme, kayıt silme. Hiçbir gerçek sisteme dokunulmaz.
@@ -124,54 +126,49 @@ python -m simulation.run_attacks --model llama3.2:3b --full   # 72 saldırı + 6
 | Deney tasarımı — araştırma soruları, veri, bölme, modeller, metrikler | [experiment_design.md](docs/analysis/experiment_design.md) |
 | Tehdit modeli — OWASP LLM eşlemesi, dedektör için STRIDE | [threat_model.md](docs/analysis/threat_model.md) |
 | Tespit API'si | [api_design.md](docs/analysis/api_design.md) |
-| İzlenebilirlik matrisi · Risk kaydı | [traceability.md](docs/analysis/traceability.md) · [risks.md](docs/analysis/risks.md) |
-| Maliyet ve enerji · Veri lisansları ve etik | [cost_energy.md](docs/analysis/cost_energy.md) · [data_licences_ethics.md](docs/analysis/data_licences_ethics.md) |
-| Diyagramlar (mimari, VAD, ER, UML, akış, arayüz, plan) | [docs/diagrams](docs/diagrams) |
+| İzlenebilirlik matrisi | [traceability.md](docs/analysis/traceability.md) |
+| Veri lisansları ve etik | [data_licences_ethics.md](docs/analysis/data_licences_ethics.md) |
+| Diyagramlar (mimari, VAD, ER, UML, akış, arayüz) | [docs/diagrams](docs/diagrams) |
 | Karar günlüğü · Kaynaklar | [decisions.md](docs/decisions.md) · [references.md](docs/references.md) |
-| Ara raporlar | [docs/reports](docs/reports) |
 
 ## Proje yapısı
 
 ```
-prompt-injection-detector/
+gozcu/
 ├── simulation/      Test ajanı, sahte araçlar, 24 saldırı şablonu, saldırı yürütücüsü, enerji ölçer
 ├── data/generated/  Simülasyonun ürettiği etiketli örnekler
 ├── experiments/     Tüm deneylerin çalıştırma kayıtları ve sonuç dosyaları
 ├── src/pidetect/    Veri hattı, dedektörler, metrikler, deneyler
 ├── service/         FastAPI tespit servisi, model dışa aktarma; Dockerfile kök dizinde
 ├── tests/
-└── docs/            Analiz, diyagramlar, kararlar, raporlar
+└── docs/            Analiz, diyagramlar, kararlar, sonuçlar
 ```
 
-## Yol haritası
+## Durum
 
-| Aşama | Tarih | Durum |
-|---|---|---|
-| R1 — Öneri ve planlama | 25.10.2026 | ✅ Tamamlandı |
-| R2 — Analiz ve tasarım, simülasyon, ilk ölçümler | 22.11.2026 | ✅ Tamamlandı · 14.11.2026'da teslim edildi |
-| R3 — Veri seti, modeller, tespit servisi | 13.12.2026 | 🚧 Sürüyor |
-| R4 — Değerlendirme ve final raporu | 20.12.2026 | ⏳ Planlandı |
+**Çalışan kısımlar:** yerel LLM ajanı ve sahte araçlarla saldırı simülasyonu, iki dilli veri hattı
+(3.075 örnek), kural, TF-IDF ve çok dilli gömme tabanlı dedektörler, gecikme bütçeli SVM ve MiniLM
+kaskadı, gruplu çapraz doğrulama, Docker içinde FastAPI tespit servisi (`/detect`, `/detect/batch`,
+`/health`), testler ve CI.
 
-<p align="center"><img src="docs/diagrams/gantt.png" alt="İş planı" width="100%"></p>
-
-Görev listesi: [ROADMAP.md](ROADMAP.md)
+**Sırada:** ince ayarlı transformer modelleri (XLM-RoBERTa, BERTurk), dedektörlü ve dedektörsüz saldırı
+başarı oranı, dayanıklılık testleri (yeniden ifade, yazım hatası, dil karışımı, uyarlanan saldırılar),
+gecikme ve verim testleri.
 
 ## Teknolojiler
 
 Python 3.13 · Ollama (Llama 3.2) · scikit-learn · PyTorch · Hugging Face Transformers & Datasets ·
 FastAPI · Docker · pytest · GitHub Actions
 
-## Akademik bağlam
+## İlgili proje
 
-| | |
-|---|---|
-| **Ders** | BSM401 Bilgisayar Mühendisliği Tasarımı |
-| **Üniversite** | Sakarya Üniversitesi, Bilgisayar ve Bilişim Bilimleri Fakültesi |
-| **Danışman** | Dr. Öğr. Üyesi Seçkin Arı |
-| **Hazırlayan** | Numan Ak |
-| **Dönem** | 2026–2027 Güz |
+Gözcü, yapay zekâ ajanlarının kurumsal sistemleri MCP üzerinden güvenli kullanması için geliştirdiğim
+[Kalkan](https://github.com/numanak-b221210105/kalkan) güvenlik geçidine bağlanır: Kalkan, araç çıktılarındaki serbest metni ajana ulaşmadan
+önce Gözcü'ye taratır.
 
-İki projeden biri: dedektör, [MCP Agent Gateway](https://github.com/numanak-b221210105/mcp-agent-gateway) projesine bağlanır.
+## Geliştiren
+
+**Numan Ak** · [GitHub](https://github.com/numanak-b221210105) · [LinkedIn](https://www.linkedin.com/in/numan-ak-b93555210)
 
 ## Lisans
 

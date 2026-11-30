@@ -14,11 +14,9 @@ python docs/diagrams/src/flowchart_simulation.py
 python docs/diagrams/src/flowchart_detection.py
 python docs/diagrams/src/sequence.py
 python docs/diagrams/src/wireframes.py
-python docs/diagrams/src/gantt.py
 ```
 
 `wireframes.py` uses `wirekit.py` (app shell, fields, tables) and draws the detection demo and the experiment results screen; values shown as "xx" are placeholders.
 
-`gantt.py` (built on `ganttkit.py`) draws the revised work plan with the R1 plan as dashed outlines. `gantt_*.png` is the R1 version, kept for the R1 report.
 
 The SVG is always written. The PNG needs the Cairo library; if it is missing (common on Windows), only the SVG is produced, which opens in any browser.

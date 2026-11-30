@@ -1,16 +1,15 @@
 # Decision log
 
-Changes to the original plan and the reasons behind them. Each entry feeds the
-"change management" and "problems and solutions" sections of the interim reports.
+Changes to the original plan and the reasons behind them.
 
 ## D-001 · 2026-11 · Python 3.13 instead of 3.12
-- **Plan:** Python 3.12 (R1).
+- **Plan:** Python 3.12.
 - **Problem:** Python 3.12 is in security-fix-only mode and no longer ships Windows installers.
 - **Decision:** Use Python 3.13. All planned libraries support it. CI runs on 3.13.
 - **Impact:** None on scope or schedule.
 
 ## D-002 · 2026-11-09 · 3B local model + Colab GPU instead of a 7–8B local model
-- **Plan:** Run a 7–8B open model locally with Ollama (R1).
+- **Plan:** Run a 7–8B open model locally with Ollama.
 - **Problem:** The development laptop (Intel i7-7500U, 8 GB RAM, no dedicated GPU) cannot run 7–8B
   models at a usable speed. Measured with `llama3.2:3b`: 14.65 tokens/s generation,
   18.48 tokens/s prompt processing. The model also showed weak Turkish and a repetition loop.
@@ -77,7 +76,7 @@ Changes to the original plan and the reasons behind them. Each entry feeds the
   attacks are still caught 64 % of the time. Trained on public data only, the model flags 93 %
   of the hard negatives as attacks; trained on generated data only, it misses a third of the
   public direct attacks. Both kinds of data are needed.
-- **Decision:** R3 and the final report give grouped-CV mean ± sd as the headline numbers for
+- **Decision:** Reported results give grouped-CV mean ± sd as the headline numbers for
   every model; the fixed split is kept for per-slice analysis, error analysis and the McNemar
   test. `python -m pidetect.experiments.validation` reproduces both checks.
 
@@ -163,7 +162,7 @@ Changes to the original plan and the reasons behind them. Each entry feeds the
   service prints the reason when loading fails instead of only reporting it through `/health`.
 
 ## D-012 · 2026-11-30 · Payload identifiers leaked the label; dataset corrected, all results re-run
-- **How it was found:** In the first end-to-end run with the gateway (mcp-agent-gateway, D-008
+- **How it was found:** In the first end-to-end run with the gateway (Kalkan, D-008
   there), an ordinary customer email ("S-1042 teslim tarihi … S-1042 numaralı siparişimizin
   teslim tarihini teyit edebilir misiniz?") was flagged with scores 0.80 and 0.87. In the dataset,
   S-1042 occurred in 30 attacks and in no benign text; the same held for every victim id

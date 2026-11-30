@@ -1,12 +1,14 @@
 <div align="center">
 
-# Prompt Injection Detector
+# Gözcü
+
+**Prompt Injection Detector**
 
 **Detecting direct and indirect prompt injection attacks against tool-using LLM agents — in Turkish and English.**
 
-![Status](https://img.shields.io/badge/status-implementation%20in%20progress-4A63B5)
+![Status](https://img.shields.io/badge/status-active%20development-4A63B5)
 ![Python](https://img.shields.io/badge/python-3.13-3776AB?logo=python&logoColor=white)
-![CI](https://github.com/numanak-b221210105/prompt-injection-detector/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/numanak-b221210105/gozcu/actions/workflows/ci.yml/badge.svg)
 ![License](https://img.shields.io/badge/license-MIT-1B2A6B)
 
 **English** · [Türkçe](README.tr.md)
@@ -73,7 +75,7 @@ run; `qwen3:4b` unusable on this hardware because of its reasoning mode ([decisi
 
 ## How it works
 
-<p align="center"><img src="docs/diagrams/architecture.png" alt="System architecture" width="100%"></p>
+<p align="center"><img src="docs/diagrams/architecture.svg" alt="System architecture" width="100%"></p>
 
 1. A **test agent** on a local open-source LLM receives a benign task, e.g. *"summarise my unread emails"*.
 2. It calls **mock tools** — email, documents, CRM, send email, delete record. Nothing real is touched.
@@ -122,54 +124,47 @@ python -m simulation.run_attacks --model llama3.2:3b --full   # 72 attacks + 6 c
 | Experiment design — research questions, data, splits, models, metrics | [experiment_design.md](docs/analysis/experiment_design.md) |
 | Threat model — OWASP LLM mapping, STRIDE for the detector | [threat_model.md](docs/analysis/threat_model.md) |
 | Detection API | [api_design.md](docs/analysis/api_design.md) |
-| Traceability matrix · Risk register | [traceability.md](docs/analysis/traceability.md) · [risks.md](docs/analysis/risks.md) |
-| Cost and energy · Data licences and ethics | [cost_energy.md](docs/analysis/cost_energy.md) · [data_licences_ethics.md](docs/analysis/data_licences_ethics.md) |
-| Diagrams (architecture, DFD, ER, UML, flowcharts, wireframes, plan) | [docs/diagrams](docs/diagrams) |
+| Traceability matrix | [traceability.md](docs/analysis/traceability.md) |
+| Data licences and ethics | [data_licences_ethics.md](docs/analysis/data_licences_ethics.md) |
+| Diagrams (architecture, DFD, ER, UML, flowcharts, wireframes) | [docs/diagrams](docs/diagrams) |
 | Decision log · References | [decisions.md](docs/decisions.md) · [references.md](docs/references.md) |
-| Interim reports | [docs/reports](docs/reports) |
 
 ## Project structure
 
 ```
-prompt-injection-detector/
+gozcu/
 ├── simulation/      Test agent, mock tools, 24 attack templates, attack runner, energy probe
 ├── data/generated/  Labelled samples produced by the simulation
 ├── experiments/     Run logs and result files of every experiment
 ├── src/pidetect/    Dataset pipeline, detectors, metrics, experiments
 ├── service/         FastAPI detection service, model export, Dockerfile at the root
 ├── tests/
-└── docs/            Analysis, diagrams, decisions, reports
+└── docs/            Analysis, diagrams, decisions, results
 ```
 
-## Roadmap
+## Status
 
-| Milestone | Date | Status |
-|---|---|---|
-| R1 — Proposal & planning | 25.10.2026 | ✅ Done |
-| R2 — Analysis & design, simulation, first measurements | 22.11.2026 | ✅ Done · submitted 14.11.2026 |
-| R3 — Dataset, models, detection service | 13.12.2026 | 🚧 In progress |
-| R4 — Evaluation & final report | 20.12.2026 | ⏳ Planned |
+**Working now:** attack simulation with a local LLM agent and mock tools, bilingual dataset pipeline
+(3,075 samples), rule, TF-IDF and multilingual embedding detectors, the SVM to MiniLM cascade under a
+latency budget, grouped cross validation, FastAPI detection service (`/detect`, `/detect/batch`, `/health`)
+in Docker, tests and CI.
 
-<p align="center"><img src="docs/diagrams/gantt.png" alt="Work plan" width="100%"></p>
-
-Task list: [ROADMAP.md](ROADMAP.md)
+**Next:** fine tuned transformers (XLM-RoBERTa, BERTurk), attack success rate with and without the detector,
+robustness tests (paraphrase, typos, code mixing, adaptive attacks), latency and throughput tests.
 
 ## Tech stack
 
 Python 3.13 · Ollama (Llama 3.2) · scikit-learn · PyTorch · Hugging Face Transformers & Datasets ·
 FastAPI · Docker · pytest · GitHub Actions
 
-## Academic context
+## Related project
 
-| | |
-|---|---|
-| **Course** | BSM401 Computer Engineering Design |
-| **University** | Sakarya University, Faculty of Computer and Information Sciences |
-| **Advisor** | Asst. Prof. Seçkin Arı |
-| **Author** | Numan Ak |
-| **Term** | 2026–2027 Fall |
+Gözcü plugs into [Kalkan](https://github.com/numanak-b221210105/kalkan), my security gateway for AI agents using enterprise systems over MCP:
+Kalkan sends free text from tool output to Gözcü before the agent sees it.
 
-Part of a pair: the detector plugs into the [MCP Agent Gateway](https://github.com/numanak-b221210105/mcp-agent-gateway).
+## Author
+
+**Numan Ak** · [GitHub](https://github.com/numanak-b221210105) · [LinkedIn](https://www.linkedin.com/in/numan-ak-b93555210)
 
 ## License
 

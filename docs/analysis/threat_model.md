@@ -62,7 +62,7 @@ STRIDE applied to the detection service (`POST /detect`) and its training pipeli
 
 | STRIDE | Threat | Mitigation | Ref. | Verified by |
 |---|---|---|---|---|
-| Spoofing | An unknown client uses the service | Deployed behind the gateway on an internal network; gateway authenticates callers | BSM498 FR-05 | Gateway tests |
+| Spoofing | An unknown client uses the service | Deployed behind the gateway on an internal network; gateway authenticates callers | Kalkan FR-05 | Gateway tests |
 | Tampering | **Training-data poisoning**: mislabelled or planted samples in public datasets | Spot-checks per source, deduplication, provenance field (`source`) on every sample | FR-11, FR-12 | Data report (FR-15) |
 | Tampering | Model file replaced | Model version returned with every answer; artefact path and hash in experiment log | FR-23, NFR-07 | Config / log review |
 | Repudiation | Unclear which model made a decision | Response carries model version; gateway logs it | FR-23 | API tests |

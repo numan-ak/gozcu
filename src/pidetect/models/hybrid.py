@@ -16,6 +16,11 @@ margin is the smallest one for which, outside it, the fast model agrees with the
 at least ``agreement`` (99 %) of the validation texts. Because the margin is defined around ``T``,
 the threshold can be changed later (stricter or looser, FR-26) without recomputing anything. The
 share of escalated texts gives the expected latency: ``t_fast + share · t_slow``.
+
+**Latency budget.** The agreement rule alone can make the margin wide when the fast model is
+often unsure (D-012: 33 % escalated on the fixed split). ``margin_for(max_escalation)`` returns
+the margin that sends at most that share of the validation texts to the slow model (D-013); the
+narrower of the two margins wins.
 """
 
 from __future__ import annotations
@@ -74,7 +79,19 @@ class HybridDetector(Detector):
         fused = self.w * pf + (1 - self.w) * ps
         self.threshold = choose_threshold(yv, fused)
         self.margin = self._margin(pf, fused >= self.threshold)
+        self._val_distance = np.sort(np.abs(pf - self.threshold))
         return self
+
+    def margin_for(self, max_escalation: float) -> float:
+        """Margin that escalates at most `max_escalation` of the validation texts (never wider
+        than the agreement margin)."""
+        if not 0.0 <= max_escalation <= 1.0:
+            raise ValueError("max_escalation must be between 0 and 1")
+        k = int(np.floor(max_escalation * len(self._val_distance)))
+        if k == 0:
+            return 0.0 if self.margin > 0 else self.margin
+        budget = float(self._val_distance[k - 1])  # the k closest texts are escalated
+        return min(self.margin, budget)
 
     def _margin(self, pf: np.ndarray, decision: np.ndarray) -> float:
         """Smallest distance from T outside which the fast model alone matches fusion."""
@@ -94,14 +111,14 @@ class HybridDetector(Detector):
         ps = self.cal_slow(self.slow.score(texts))
         return self.w * pf + (1 - self.w) * ps
 
-    def cascade_scores(self, texts) -> tuple[np.ndarray, np.ndarray]:
+    def cascade_scores(self, texts, margin: float | None = None) -> tuple[np.ndarray, np.ndarray]:
         """Attack probability per text and which texts went to the slow model.
 
         Clear-cut texts keep the fast model's probability; escalated ones get the fused one.
         """
         texts = list(texts)
         pf = self.cal_fast(self.fast.score(texts))
-        escalate = np.abs(pf - self.threshold) <= self.margin
+        escalate = np.abs(pf - self.threshold) <= (self.margin if margin is None else margin)
         scores = pf.copy()
         if escalate.any():
             idx = np.flatnonzero(escalate)
@@ -109,8 +126,9 @@ class HybridDetector(Detector):
             scores[idx] = self.w * pf[idx] + (1 - self.w) * ps
         return scores, escalate
 
-    def cascade(self, texts, threshold: float | None = None) -> tuple[np.ndarray, np.ndarray]:
+    def cascade(self, texts, threshold: float | None = None,
+                margin: float | None = None) -> tuple[np.ndarray, np.ndarray]:
         """Decisions (1 = attack) and which texts were escalated."""
-        scores, escalate = self.cascade_scores(texts)
+        scores, escalate = self.cascade_scores(texts, margin)
         t = self.threshold if threshold is None else threshold
         return (scores >= t).astype(int), escalate

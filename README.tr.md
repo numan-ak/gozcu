@@ -38,16 +38,17 @@ doğrulama — hiçbir saldırı şablonu hem eğitimde hem testte yer almaz ([D
 | Kural filtresi (sabit bölünme) | 33,4 | – | – | < 1 ms |
 | TF-IDF + doğrusal SVM | 87,3 ± 4,8 | 83,1 ± 11,1 | 68,7 ± 13,1 | 4 ms |
 | Çok dilli MiniLM + lojistik regresyon | 78,0 ± 4,6 | 71,7 ± 8,8 | 50,0 ± 9,2 | 190–270 ms |
-| **Kademe: SVM → belirsiz girdilerde MiniLM** | **91,5 ± 1,7** | **90,3 ± 4,5** | **81,9 ± 5,5** | **≈ 25–170 ms** |
+| **Kademe: SVM → belirsiz girdilerde MiniLM (en fazla %15)** | **91,6 ± 1,5** | **90,5 ± 4,3** | **82,2 ± 5,1** | **≈ 10–86 ms** |
 
 Sonuçlar veri setindeki D-012 düzeltmesinden sonraki değerlerdir (saldırı yüklerindeki kimlikler
-artık etiketi ele vermiyor). Kademenin gecikmesi ikinci aşamaya gönderilen girdi oranına bağlıdır
-(çapraz doğrulamada %8, sabit bölünmede %33).
+artık etiketi ele vermiyor). Kademe girdilerin en fazla yaklaşık %15'ini MiniLM'e gönderir
+(gecikme bütçesi, D-013); sabit bölünmede dizüstü bilgisayar CPU'sunda istek başına 86 ms ile
+F1 %89,1'e ulaşır.
 
 Yalnızca İngilizceyle eğitilip Türkçede test edildiğinde TF-IDF F1 %3,8'de kalır, çok dilli model
 %69,0'a ulaşır. Ayrıntılar: [temel modeller](docs/results/baselines.md) ·
 [doğrulama](docs/results/validation.md) · [gömme modelleri](docs/results/embeddings.md) ·
-[hibrit](docs/results/hybrid.md) · kararlar D-006 – D-012.
+[hibrit](docs/results/hybrid.md) · kararlar D-006 – D-013.
 
 ## Saldırı simülasyonu
 

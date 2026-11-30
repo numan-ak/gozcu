@@ -193,3 +193,22 @@ Changes to the original plan and the reasons behind them. Each entry feeds the
   budget (at most ~15 % escalated) and report the accuracy it costs.
 - **Lesson for the report:** an end-to-end integration test found a data leak that held-out
   testing could not; every pool of generated values must appear in both classes.
+
+## D-013 · 2026-11-30 · Cascade with a latency budget: at most ~15 % of inputs go to MiniLM
+- **Problem:** After D-012 the agreement rule chose a wide margin (± 0.36) on the fixed split:
+  33 % of inputs were escalated and the cascade averaged 123–170 ms on the development laptop,
+  above NFR-03 (< 100 ms).
+- **Decision:** `HybridDetector.margin_for(max_escalation)` gives the margin that escalates at
+  most a given share of the validation texts; the narrower of this and the agreement margin is
+  used. The service model is exported with a 15 % budget (`--max-escalation`, recorded in
+  `meta.json` next to the agreement margin). The hybrid experiment reports the budgeted cascade
+  (`cascade_15`) beside the unbudgeted one.
+- **Result (`docs/results/hybrid.md`):** the budget costs nothing; it helps slightly.
+  - Grouped CV: F1 91.6 ± 1.5 % (unbudgeted 91.5 ± 1.7), Turkish 90.5 ± 4.3 %, indirect recall
+    82.2 ± 5.1 %; 5.6 ± 6.3 % of texts escalated (8.2 ± 11.0 without budget).
+  - Fixed split: F1 89.1 % (88.4), FPR 5.1 % (5.6), 18.6 % escalated (33.0), **85.5 ms** per
+    request (122.7): NFR-03 met. McNemar vs SVM: 41 vs 3 discordant pairs, p < 0.001.
+  - Inputs far from the threshold were being escalated without need: there the SVM alone is as
+    good as fusion, and fusion added a few errors of its own.
+- **Note:** The budget is set on validation data, so the test share can exceed it (18.6 % vs
+  15 %). Exported service model: test F1 89.1 % (Turkish 84.0 %, English 92.6 %), FPR 5.1 %.

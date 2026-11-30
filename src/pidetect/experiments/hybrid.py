@@ -32,7 +32,8 @@ from pidetect.models.hybrid import HybridDetector
 
 RESULTS = Path("experiments/results")
 SUMMARY = Path("docs/results/hybrid.md")
-VARIANTS = ("tfidf_svm", "embedding", "fusion", "cascade")
+VARIANTS = ("tfidf_svm", "embedding", "fusion", "cascade", "cascade_15")
+BUDGET = 0.15  # cascade_15: at most 15 % of inputs go to the slow model (D-013)
 
 
 def texts(rows):
@@ -54,8 +55,11 @@ def evaluate_all(encoder, train, val, test) -> dict:
         preds[name] = (model.score(texts(test)) >= t).astype(int)
     preds["fusion"] = (hybrid.score(texts(test)) >= hybrid.threshold).astype(int)
     preds["cascade"], escalated = hybrid.cascade(texts(test))
+    margin_15 = hybrid.margin_for(BUDGET)
+    preds["cascade_15"], escalated_15 = hybrid.cascade(texts(test), margin=margin_15)
     return {"preds": preds, "escalated": float(escalated.mean()), "w": hybrid.w,
-            "margin": hybrid.margin, "threshold": hybrid.threshold, "model": hybrid}
+            "margin": hybrid.margin, "threshold": hybrid.threshold, "model": hybrid,
+            "escalated_15": float(escalated_15.mean()), "margin_15": margin_15}
 
 
 def metrics_of(rows, preds: dict) -> dict:
@@ -78,7 +82,7 @@ def per_text_ms(fn, sample: list[str]) -> float:
 def run_cv(encoder, rows) -> dict:
     folds = fold_ids(rows)
     runs = {v: [] for v in VARIANTS}
-    escalated, weights = [], []
+    escalated, escalated_15, weights = [], [], []
     for k in range(7):
         v = (k + 1) % 7
         test = [r for r, f in zip(rows, folds, strict=True) if f == k]
@@ -88,11 +92,12 @@ def run_cv(encoder, rows) -> dict:
         for name, m in metrics_of(test, out["preds"]).items():
             runs[name].append({"fold": k, **m})
         escalated.append(out["escalated"])
+        escalated_15.append(out["escalated_15"])
         weights.append(out["w"])
         print(f"  fold {k}: F1 svm {runs['tfidf_svm'][-1]['all']['f1']:.3f}  "
               f"fusion {runs['fusion'][-1]['all']['f1']:.3f}  cascade {runs['cascade'][-1]['all']['f1']:.3f}"
               f"  (w={out['w']}, escalated {out['escalated']:.0%})", flush=True)
-    return {"runs": runs, "escalated": escalated, "weights": weights}
+    return {"runs": runs, "escalated": escalated, "escalated_15": escalated_15, "weights": weights}
 
 
 def run_fixed(encoder, splits) -> dict:
@@ -107,14 +112,16 @@ def run_fixed(encoder, splits) -> dict:
         t_slow = per_text_ms(hybrid.slow.score, sample)
         t_fusion = per_text_ms(hybrid.score, sample)
         t_cascade = per_text_ms(hybrid.cascade, sample)
+        t_cascade_15 = per_text_ms(lambda t: hybrid.cascade(t, margin=out["margin_15"]), sample)
     return {
         "metrics": m,
         "f1_ci95": {n: bootstrap_f1(y, p) for n, p in out["preds"].items()},
         "mcnemar_vs_svm": {n: mcnemar(y, p, out["preds"]["tfidf_svm"])
                            for n, p in out["preds"].items() if n != "tfidf_svm"},
         "latency_ms": {"tfidf_svm": t_fast, "embedding": t_slow, "fusion": t_fusion,
-                       "cascade": t_cascade},
+                       "cascade": t_cascade, "cascade_15": t_cascade_15},
         "escalated": out["escalated"], "w": out["w"], "margin": out["margin"],
+        "escalated_15": out["escalated_15"], "margin_15": out["margin_15"],
         "threshold": out["threshold"],
         "predictions": {n: p.tolist() for n, p in out["preds"].items()},
     }
@@ -128,6 +135,7 @@ def run_cross_lingual(encoder, splits) -> list[dict]:
         te = [r for r in splits["test"] if r["language"] == dst]
         out = evaluate_all(encoder, tr, va, te)
         res.append({"train": src, "test": dst, "n_test": len(te), "escalated": out["escalated"],
+                    "escalated_15": out["escalated_15"],
                     **{n: mm["all"] for n, mm in metrics_of(te, out["preds"]).items()}})
     return res
 
@@ -160,7 +168,8 @@ def report(encoder_name: str, cv: dict, fixed: dict, xl: list[dict], digest: str
             f"{_ms([_get(r, 'all', 'fpr') for r in runs])} | "
             f"{_ms([_get(r, 'hard_negative', 'fpr') for r in runs])} |")
     lines += ["", f"Fusion weight of the SVM per fold: {cv['weights']} · texts escalated by the "
-                  f"cascade: {_ms(cv['escalated'])} %.", ""]
+                  f"cascade: {_ms(cv['escalated'])} %, by cascade_15 (budget {BUDGET:.0%}): "
+                  f"{_ms(cv['escalated_15'])} %.", ""]
 
     lat = fixed["latency_ms"]
     lines += ["## 2. Fixed split", "",
@@ -172,7 +181,9 @@ def report(encoder_name: str, cv: dict, fixed: dict, xl: list[dict], digest: str
         lines.append(f"| {name} | {pct(a['f1'])} ({pct(lo)}–{pct(hi)}) | {pct(a['precision'])} | "
                      f"{pct(a['recall'])} | {pct(a['fpr'])} | {lat[name]:.1f} |")
     lines += ["", f"Weight w = {fixed['w']}, threshold T = {fixed['threshold']:.3f}, cascade margin "
-                  f"± {fixed['margin']:.3f}, escalated {100 * fixed['escalated']:.1f} % of the test texts.", ""]
+                  f"± {fixed['margin']:.3f}, escalated {100 * fixed['escalated']:.1f} % of the test texts; "
+                  f"cascade_15 margin ± {fixed['margin_15']:.3f}, escalated "
+                  f"{100 * fixed['escalated_15']:.1f} %.", ""]
     for name, t in fixed["mcnemar_vs_svm"].items():
         verdict = "significant" if t["p"] < 0.05 else "not significant"
         lines.append(f"- McNemar {name} vs tfidf_svm: only {name} right {t['b']}, only SVM right "
@@ -184,7 +195,7 @@ def report(encoder_name: str, cv: dict, fixed: dict, xl: list[dict], digest: str
     for r in xl:
         lines.append(f"| {r['train'].upper()} → {r['test'].upper()} | "
                      + " | ".join(pct(r[v]["f1"]) for v in VARIANTS)
-                     + f" | {pct(r['escalated'])} |")
+                     + f" | {pct(r['escalated'])} / {pct(r['escalated_15'])} |")
     return "\n".join(lines) + "\n"
 
 

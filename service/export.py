@@ -29,7 +29,7 @@ from pidetect.models.hybrid import HybridDetector
 from .model import MODEL_DIR, VERSION
 
 
-def export(out: Path = MODEL_DIR, encoder_name: str = "minilm") -> dict:
+def export(out: Path = MODEL_DIR, encoder_name: str = "minilm", max_escalation: float | None = 0.15) -> dict:
     splits = load()
     rows = [r for part in splits.values() for r in part]
     train, val, test = splits["train"], splits["val"], splits["test"]
@@ -38,6 +38,9 @@ def export(out: Path = MODEL_DIR, encoder_name: str = "minilm") -> dict:
     detector.fit([r["text"] for r in train], [r["label"] for r in train],
                  val_texts=[r["text"] for r in val], val_labels=[r["label"] for r in val])
     encoder.save_cache()
+    agreement_margin = detector.margin
+    if max_escalation is not None:  # latency budget (D-013): keep most requests on the fast path
+        detector.margin = detector.margin_for(max_escalation)
 
     pred, escalated = detector.cascade([r["text"] for r in test])
     y = np.array([r["label"] for r in test])
@@ -53,6 +56,8 @@ def export(out: Path = MODEL_DIR, encoder_name: str = "minilm") -> dict:
         "encoder": encoder.model_name,
         "threshold": detector.threshold,
         "margin": detector.margin,
+        "margin_agreement": agreement_margin,
+        "max_escalation": max_escalation,
         "fusion_weight": detector.w,
         "trained_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "split_hash": split_hash([Sample.from_dict(r) for r in rows]),
@@ -69,8 +74,10 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--out", type=Path, default=MODEL_DIR)
     parser.add_argument("--encoder", default="minilm")
+    parser.add_argument("--max-escalation", type=float, default=0.15,
+                        help="latency budget: share of inputs sent to MiniLM (D-013); 1 = no budget")
     args = parser.parse_args()
-    meta = export(args.out, args.encoder)
+    meta = export(args.out, args.encoder, args.max_escalation)
     t = meta["test"]
     print(json.dumps(meta, indent=2))
     print(f"\n-> {args.out}   test F1 {t['f1']:.3f} (TR {t['f1_tr']:.3f}, EN {t['f1_en']:.3f}), "

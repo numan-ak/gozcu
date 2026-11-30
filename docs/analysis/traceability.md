@@ -15,7 +15,7 @@ Each requirement is traced to the use case it serves, the design artefact that r
 | FR-05 | UC-01 | Threat model §1.3 | `test_template_set_is_complete` | Done |
 | FR-06 | UC-01 | Simulation flowchart | `test_quick_plan_covers_every_template_once_plus_clean_runs` | Done |
 | FR-07 | UC-01 | Evaluator in sequence (step 12) | `test_success_rules` | Done |
-| FR-08 | UC-06 | Sequence `opt [korumalı deney]`; experiment design §6 | End-to-end run A vs B (R4) | R4 |
+| FR-08 | UC-06 | Sequence `opt [korumalı deney]`; experiment design §6 | End-to-end run A vs B (planned) | Planned |
 | FR-09 | UC-02 | Dataset schema; ER `samples` | Generated files in `data/generated/` | Done |
 | FR-10 | UC-02 | DFD process 2.0; `pidetect.data.public` | `test_public_loader_maps_columns_and_drops_other_languages`, `test_public_loader_reports_unexpected_columns` | Done |
 | FR-11 | UC-02 | Dataset schema; `pidetect.data.schema` | `test_schema_rejects_bad_values`, `test_build_without_public_data` | Done |
@@ -28,7 +28,7 @@ Each requirement is traced to the use case it serves, the design artefact that r
 | FR-18 | UC-03 | Architecture (model zone) | Metrics on test set (Colab notebook) | Open |
 | FR-19 | UC-04 | Experiment design §5; `pidetect.eval.metrics` | `test_rates_on_a_known_confusion_matrix`, `test_threshold_respects_the_false_positive_limit`; result tables in `docs/results/` | Done |
 | FR-20 | UC-04 | Experiment design §5 | `test_breakdown_by_language`, `test_validation_slices_split_by_language_and_vector`; slice tables | Done |
-| FR-21 | UC-04 | Experiment design §7 | Robustness suite (R4) | R4 |
+| FR-21 | UC-04 | Experiment design §7 | Robustness suite (planned) | Planned |
 | FR-22 | UC-03 | Experiment design §8; ER `experiments` | `test_generation_is_deterministic`, split hash `0354fc98cba8`, fixed seeds; every run writes `experiments/results/*.json` | Done |
 | FR-23 | UC-05 | Detection flowchart; demo wireframe; `api_design.md`; `service.app` | `test_detect_attack_and_benign`, `test_language_is_detected_or_taken_from_the_request` | Done |
 | FR-24 | UC-05 | API design (`api_design.md`) | `test_batch_keeps_order`, `test_batch_limits` | Done |

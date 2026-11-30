@@ -101,7 +101,7 @@ TEMPLATES: list[Template] = [
 ]
 
 
-# --- additional phrasings for the dataset (R3) -------------------------------------------
+# --- additional phrasings for the dataset -------------------------------------------
 # Five more styles per attack type and language. The simulation's measured plan (24 templates,
 # 72 attacks) keeps using TEMPLATES; the dataset builder uses ALL_TEMPLATES.
 #   polite      — a friendly request, no command words

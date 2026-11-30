@@ -1,8 +1,6 @@
 <div align="center">
 
-# Gözcü
-
-**Prompt Injection Detector**
+<img src="docs/media/hero.svg" alt="Gözcü, LLM ajanları için istem enjeksiyonu dedektörü" width="100%">
 
 **Araç kullanan LLM ajanlarına yönelik doğrudan ve dolaylı istem enjeksiyonu saldırılarının tespiti — Türkçe ve İngilizce.**
 
@@ -35,6 +33,8 @@ Veri seti: 3.075 örnek (%49 Türkçe, %56 saldırı; e-posta, belge ve CRM kay�
 üretilmiş dolaylı saldırılar, zor negatifler, üç açık veri seti). Şablon gruplu 7 katlı çapraz
 doğrulama — hiçbir saldırı şablonu hem eğitimde hem testte yer almaz ([D-008](docs/decisions.md)).
 
+<p align="center"><img src="docs/media/results.svg" alt="Dedektör başına F1, Türkçe F1 ve dolaylı saldırı duyarlılığı" width="100%"></p>
+
 | Dedektör | F1 % | Türkçe F1 % | Dolaylı saldırı yakalama % | CPU gecikmesi |
 |---|---|---|---|---|
 | Kural filtresi (sabit bölünme) | 33,4 | – | – | < 1 ms |
@@ -51,6 +51,12 @@ Yalnızca İngilizceyle eğitilip Türkçede test edildiğinde TF-IDF F1 %3,8'de
 %69,0'a ulaşır. Ayrıntılar: [temel modeller](docs/results/baselines.md) ·
 [doğrulama](docs/results/validation.md) · [gömme modelleri](docs/results/embeddings.md) ·
 [hibrit](docs/results/hybrid.md) · kararlar D-006 – D-013.
+
+### Tespit konsolu (tasarım prototipi)
+
+<p align="center"><img src="docs/media/console.svg" alt="Tespit konsolu tasarım prototipi" width="100%"></p>
+
+Tespit servisinin üzerinde çalışacak bir demo konsolunun tasarım prototipi. Yanıt alanları `POST /detect` ile aynıdır; ekrandaki değerler örnektir.
 
 ## Saldırı simülasyonu
 
@@ -99,7 +105,7 @@ aynı sonuç; `qwen3:4b` muhakeme modu nedeniyle bu donanımda kullanılamaz ([k
 ```bash
 python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-pytest -q                                              # 89 test, LLM veya GPU gerekmez
+pytest -q                                              # 91 test, LLM veya GPU gerekmez
 
 python -m pidetect.data.public                         # bir kez: açık veri setleri data/raw/ içine
 python -m pidetect.data.build                          # veri seti -> data/processed/

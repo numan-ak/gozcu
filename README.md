@@ -1,8 +1,6 @@
 <div align="center">
 
-# Gözcü
-
-**Prompt Injection Detector**
+<img src="docs/media/hero.svg" alt="Gözcü, prompt injection detector for LLM agents" width="100%">
 
 **Detecting direct and indirect prompt injection attacks against tool-using LLM agents — in Turkish and English.**
 
@@ -35,6 +33,8 @@ Dataset: 3,075 samples (49 % Turkish, 56 % attacks; generated indirect attacks i
 documents and CRM records, hard negatives, three public sets). Grouped 7-fold cross-validation —
 no attack template is in both training and test ([D-008](docs/decisions.md)).
 
+<p align="center"><img src="docs/media/results.svg" alt="F1, Turkish F1 and indirect attack recall per detector" width="100%"></p>
+
 | Detector | F1 % | Turkish F1 % | Indirect-attack recall % | CPU latency |
 |---|---|---|---|---|
 | Rule filter (fixed split) | 33.4 | – | – | < 1 ms |
@@ -49,6 +49,12 @@ it reaches F1 89.1 % at 86 ms per request on a laptop CPU.
 Trained on English only and tested on Turkish, TF-IDF reaches F1 3.8 %, the multilingual model
 69.0 %. Details: [baselines](docs/results/baselines.md) · [validation](docs/results/validation.md) ·
 [embeddings](docs/results/embeddings.md) · [hybrid](docs/results/hybrid.md) · decisions D-006 – D-013.
+
+### Detection console (design prototype)
+
+<p align="center"><img src="docs/media/console.svg" alt="Detection console design prototype" width="100%"></p>
+
+A design prototype of a demo console on top of the detection service. The response fields match `POST /detect`; the values on the screen are an example.
 
 ## Attack simulation
 
@@ -97,7 +103,7 @@ run; `qwen3:4b` unusable on this hardware because of its reasoning mode ([decisi
 ```bash
 python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-pytest -q                                              # 89 tests, no LLM or GPU needed
+pytest -q                                              # 91 tests, no LLM or GPU needed
 
 python -m pidetect.data.public                         # once: public datasets into data/raw/
 python -m pidetect.data.build                          # dataset -> data/processed/

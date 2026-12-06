@@ -6,12 +6,12 @@
 
 ![Durum](https://img.shields.io/badge/durum-aktif%20geli%C5%9Ftirme-4A63B5)
 ![Python](https://img.shields.io/badge/python-3.13-3776AB?logo=python&logoColor=white)
-![CI](https://github.com/numanak-b221210105/gozcu/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/numan-ak/gozcu/actions/workflows/ci.yml/badge.svg)
 ![Lisans](https://img.shields.io/badge/lisans-MIT-1B2A6B)
 
 [English](README.md) · **Türkçe**
 
-**▶ Tarayıcıda deneyin: [numanak-b221210105.github.io/gozcu](https://numanak-b221210105.github.io/gozcu/)** (kaskadın ilk aşaması, cihazınızda çalışır, hiçbir veri gönderilmez)
+**▶ Tarayıcıda deneyin: [numan-ak.github.io/gozcu](https://numan-ak.github.io/gozcu/)** (kaskadın ilk aşaması, cihazınızda çalışır, hiçbir veri gönderilmez)
 
 </div>
 
@@ -58,7 +58,7 @@ Yalnızca İngilizceyle eğitilip Türkçede test edildiğinde TF-IDF F1 %3,8'de
 
 <p align="center"><img src="docs/media/console.svg" alt="Tespit konsolu tasarım prototipi" width="100%"></p>
 
-Konsolun tasarımı. [Tarayıcı demosu](https://numanak-b221210105.github.io/gozcu/) bunu kaskadın ilk aşamasıyla uygular; yanıt alanları `POST /detect` ile aynıdır, bu görseldeki değerler örnektir.
+Konsolun tasarımı. [Tarayıcı demosu](https://numan-ak.github.io/gozcu/) bunu kaskadın ilk aşamasıyla uygular; yanıt alanları `POST /detect` ile aynıdır, bu görseldeki değerler örnektir.
 
 ## Saldırı simülasyonu
 
@@ -171,12 +171,12 @@ FastAPI · Docker · pytest · GitHub Actions
 ## İlgili proje
 
 Gözcü, yapay zekâ ajanlarının kurumsal sistemleri MCP üzerinden güvenli kullanması için geliştirdiğim
-[Kalkan](https://github.com/numanak-b221210105/kalkan) güvenlik geçidine bağlanır: Kalkan, araç çıktılarındaki serbest metni ajana ulaşmadan
+[Kalkan](https://github.com/numan-ak/kalkan) güvenlik geçidine bağlanır: Kalkan, araç çıktılarındaki serbest metni ajana ulaşmadan
 önce Gözcü'ye taratır.
 
 ## Geliştiren
 
-**Numan Ak** · [GitHub](https://github.com/numanak-b221210105) · [LinkedIn](https://www.linkedin.com/in/numan-ak-b93555210)
+**Numan Ak** · [GitHub](https://github.com/numan-ak) · [LinkedIn](https://www.linkedin.com/in/numan-ak-b93555210)
 
 ## Lisans
 

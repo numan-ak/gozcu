@@ -6,12 +6,12 @@
 
 ![Status](https://img.shields.io/badge/status-active%20development-4A63B5)
 ![Python](https://img.shields.io/badge/python-3.13-3776AB?logo=python&logoColor=white)
-![CI](https://github.com/numanak-b221210105/gozcu/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/numan-ak/gozcu/actions/workflows/ci.yml/badge.svg)
 ![License](https://img.shields.io/badge/license-MIT-1B2A6B)
 
 **English** · [Türkçe](README.tr.md)
 
-**▶ Try it in your browser: [numanak-b221210105.github.io/gozcu](https://numanak-b221210105.github.io/gozcu/)** (first cascade stage, runs on your device, nothing is uploaded)
+**▶ Try it in your browser: [numan-ak.github.io/gozcu](https://numan-ak.github.io/gozcu/)** (first cascade stage, runs on your device, nothing is uploaded)
 
 </div>
 
@@ -56,7 +56,7 @@ Trained on English only and tested on Turkish, TF-IDF reaches F1 3.8 %, the mult
 
 <p align="center"><img src="docs/media/console.svg" alt="Detection console design prototype" width="100%"></p>
 
-The console design. The [browser demo](https://numanak-b221210105.github.io/gozcu/) implements it with the first cascade stage; the response fields match `POST /detect` and the values on this image are an example.
+The console design. The [browser demo](https://numan-ak.github.io/gozcu/) implements it with the first cascade stage; the response fields match `POST /detect` and the values on this image are an example.
 
 ## Attack simulation
 
@@ -167,12 +167,12 @@ FastAPI · Docker · pytest · GitHub Actions
 
 ## Related project
 
-Gözcü plugs into [Kalkan](https://github.com/numanak-b221210105/kalkan), my security gateway for AI agents using enterprise systems over MCP:
+Gözcü plugs into [Kalkan](https://github.com/numan-ak/kalkan), my security gateway for AI agents using enterprise systems over MCP:
 Kalkan sends free text from tool output to Gözcü before the agent sees it.
 
 ## Author
 
-**Numan Ak** · [GitHub](https://github.com/numanak-b221210105) · [LinkedIn](https://www.linkedin.com/in/numan-ak-b93555210)
+**Numan Ak** · [GitHub](https://github.com/numan-ak) · [LinkedIn](https://www.linkedin.com/in/numan-ak-b93555210)
 
 ## License
 

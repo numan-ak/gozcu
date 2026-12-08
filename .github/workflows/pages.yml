@@ -37,6 +37,8 @@ jobs:
         run: |
           mkdir site
           cp web/demo/index.html web/demo/detector.js web/demo/model.json site/
+          mkdir site/study
+          cp web/study/index.html web/study/gozcu.js web/study/model.json web/study/study_set.json web/study/config.js site/study/
           touch site/.nojekyll
       - uses: actions/upload-pages-artifact@v5
         with:

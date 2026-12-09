@@ -135,11 +135,11 @@
      *   borderline true when |score - T| <= margin: the service would ask MiniLM here
      *   top        the most suspicious piece, whether it is a segment, and the words that pushed it up
      */
-    detect(text) {
+    detect(text, options = {}) {
       const t0 = (typeof performance !== "undefined" ? performance : Date).now();
-      const seen = normalise(text);
+      const seen = options.normalise === false ? text : normalise(text);
       const sg = this.model.segments;
-      const wins = windowsOf(seen, sg.size, sg.max_segments, sg.min_chars);
+      const wins = options.segments === false ? [] : windowsOf(seen, sg.size, sg.max_segments, sg.min_chars);
       const pieces = [seen, ...wins.map((w) => w.text)];
       let best = -Infinity, bi = 0, whole = -Infinity;
       pieces.forEach((p, i) => { const s = this.raw(p).s; if (i === 0) whole = s; if (s > best) { best = s; bi = i; } });

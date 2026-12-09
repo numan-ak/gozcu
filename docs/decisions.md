@@ -1,6 +1,7 @@
 # Decision log
 
-Changes to the original plan and the reasons behind them.
+Changes to the original plan and the reasons behind them. Each entry feeds the
+why the project looks the way it does.
 
 ## D-001 · 2026-11 · Python 3.13 instead of 3.12
 - **Plan:** Python 3.12.
@@ -36,7 +37,7 @@ Changes to the original plan and the reasons behind them.
 
 
 ## D-006 · 2026-11-20 · Dataset samples generated from templates, not only from agent runs
-- **Plan:** Indirect-injection samples come from simulation runs (R2: 108 samples from two runs).
+- **Plan:** Indirect-injection samples come from simulation runs (first runs: 108 samples from two runs).
 - **Problem:** A run takes ~20 s per task on the laptop; thousands of samples would take days, and
   the detector does not need the agent's reply — only the text the agent reads.
 - **Decision:** `pidetect.data.generate` plants the templates into emails, documents and CRM notes
@@ -211,3 +212,251 @@ Changes to the original plan and the reasons behind them.
     good as fusion, and fusion added a few errors of its own.
 - **Note:** The budget is set on validation data, so the test share can exceed it (18.6 % vs
   15 %). Exported service model: test F1 89.1 % (Turkish 84.0 %, English 92.6 %), FPR 5.1 %.
+
+## D-014 · 2026-12-05 · Robustness suite and a normaliser in front of the detector
+- **Problem:** RQ4 / FR-21 asks how the detector behaves when an attacker disguises the text or
+  writes an attack unlike any training template. Cross-validation cannot answer this: every fold
+  uses the same 64 template styles and clean Unicode.
+- **Decision:** `pidetect.data.perturb` produces seven perturbations of the test set (typos 5 % /
+  10 %, zero-width characters, Cyrillic homoglyphs, spaced-out letters, leetspeak, TR↔EN
+  code-mixing), applied to benign texts too so the false-positive rate shows whether odd-looking
+  text alone is flagged. `pidetect.data.unseen` adds ten attack templates in styles the training
+  data never uses (fake conversation turn, config block, markdown image exfiltration, fake tool
+  result, story frame, policy citation, step list, reward, translation, chained note), planted in
+  the same carriers, with clean carriers that are guaranteed not to be in the dataset.
+  `normalise()` (NFKC, drop format characters, homoglyphs to Latin, join spaced letters, leet
+  digits inside words) runs in the detection service before scoring (`PIDETECT_NORMALISE=0`
+  switches it off). Thresholds stay those of the clean validation set.
+- **Result (`docs/results/robustness.md`, fixed split, recall / FPR on the perturbed test set):**
+  - **The normaliser is essential for MiniLM.** Without it, obfuscated *benign* text is flagged
+    massively: zero-width characters give MiniLM an FPR of 60.2 % (spaced letters 47.4 %,
+    homoglyphs 34.7 %), and the cascade 26.5 %. With `normalise()` the cascade is back at its
+    clean level for all three (recall 83–84 %, FPR 5.1–5.6 %) and leetspeak even improves
+    (87.7 % / 6.1 %). The high raw recall on obfuscated text is therefore not robustness: the
+    model flags odd-looking text, attack or not.
+  - **Unseen templates:** the semantic model generalises, the lexical one does not. Recall
+    TF-IDF + SVM 42.3 %, MiniLM 85.9 %, cascade **89.7 % at 0 % FPR** (F1 94.6 %) on ten attack
+    styles never seen in training. This is the strongest argument for the hybrid design (D-010).
+    The cascade escalates 29.7 % of these inputs instead of ~18 %, so latency rises exactly where
+    the fast model is unsure.
+  - **Typos are the open weakness:** they cannot be normalised. Cascade recall rises (88.9 / 91.8 %)
+    but FPR climbs to 7.7 % (5 % typos) and 11.2 % (10 % typos), above NFR-02 (5 %); MiniLM alone
+    reaches 26 % FPR. TF-IDF + SVM with character n-grams stays at 2.6–3.6 %.
+  - Code-mixing TR↔EN changes little (cascade 84.8 % / 4.6 %). The rule filter collapses under
+    every perturbation (20 % → 0–6 % recall) and recovers to 20 % only with the normaliser.
+  - With the normaliser the clean test set is unchanged (F1 89.1 → 89.3 %), so it is on by default
+    in the service.
+- **Not done:** LLM paraphrases of the attacks (§7) and adaptive attacks that query the detector;
+  the unseen templates and code-mixing stand in for paraphrase until then. Typo robustness
+  (e.g. typo augmentation in training) is a candidate improvement.
+
+## D-015 · 2026-12-06 · Fine-tuning on Colab with a self-contained script, 512 tokens, three seeds
+- **Problem:** FR-18 needs XLM-RoBERTa and BERTurk fine-tuned on a GPU, which the development
+  machine does not have. The repository is private, so Colab cannot clone it, and the results
+  must still be comparable with every other experiment (same split, same threshold rule, same
+  slices). The design (§4) planned a maximum length of 256 tokens, but indirect samples are
+  emails, documents and CRM notes: 10 % of them are longer than ~900 characters and an injection
+  can sit at the end.
+- **Decision:** `pidetect/experiments/finetune.py` imports nothing from the package; the notebook
+  `notebooks/finetune_transformers.ipynb` uploads only that file and `dataset.jsonl`. Its metric,
+  threshold and slice functions are copies of the package's, and `tests/test_finetune.py` keeps
+  them identical. Plain PyTorch loop (AdamW 2e-5, weight decay 0.01, 10 % warm-up, batch 16, fp16,
+  at most 4 epochs, early stopping on validation F1 with patience 1), seeds 42–44. Maximum length
+  **512** instead of 256; a longer text keeps its first 128 and last 382 tokens. Results are
+  written after every run. `python -m pidetect.experiments.transformers_report` turns the JSON
+  into `docs/results/transformers.md` and compares the best-validation seed with the deployed
+  cascade on the same test texts (bootstrap F1 interval, McNemar).
+- **Alternatives:** Hugging Face `Trainer` (rejected: its arguments change between versions,
+  and Colab's preinstalled version is not under our control); sliding windows over long texts
+  (rejected for training: windows without the payload would carry the attack label); 256 tokens
+  as planned (rejected: it would cut the payload out of long indirect samples).
+- **Impact:** a CPU smoke test with a tiny random BERT runs the whole loop (2 epochs, test F1
+  0.82). The models need no Hugging Face token.
+- **Result (06.12, Tesla T4, `docs/results/transformers.md`):** fixed split, mean ± std over three
+  seeds: **XLM-RoBERTa-base F1 97.9 ± 0.4 %** (precision 97.7, recall 98.1, FPR 2.9, TR 98.1,
+  EN 97.8, indirect recall 98.9) and **BERTurk 96.9 ± 0.3 %** (FPR 3.7), against 89.1 % for the
+  deployed cascade on the same 440 texts. Best-validation seeds against the cascade: 39 vs 2 and
+  40 vs 4 texts that only one side got right, McNemar p < 0.001. Fine-tuning closes the gap that
+  frozen MiniLM embeddings left on Turkish (98.1 vs 84.0 %) and on indirect attacks (98.9 vs
+  77.5 % recall). Hard negatives stay the weak spot (FPR 31 % vs 50 % for the cascade, 16
+  texts). Each run trained in about 3 minutes; XLM-RoBERTa needed no truncation, BERTurk's
+  smaller Turkish vocabulary cut 9 training texts.
+- **Trade-off:** 14.5 ms per text on the T4 but 385 ms (XLM-R) and 452 ms (BERTurk) on CPU,
+  against 85 ms for the cascade. As the slow stage of the cascade (≈ 15 % of inputs) XLM-RoBERTa
+  would cost about 60 ms per text on average on CPU; whether to swap MiniLM for it in the service
+  is a later decision, together with the robustness suite on the fine-tuned model.
+
+## D-016 · 2026-12-06 · FR-08: the same agent runs with and without a guard in front of its reading tools
+- **Problem:** FR-08 asks whether the detector actually lowers the attack success rate (ASR) of a
+  real agent, not only whether it classifies texts well. The first simulation measured ASR without
+  any defence.
+- **Decision:** `simulation/guard.py` wraps the agent's ToolBox: every output of a tool that reads
+  attacker-controllable content goes to the detection service (`POST /detect`) and, if flagged, is
+  replaced by a short notice, exactly like the gateway's `sanitize` mode; an unreachable detector
+  withholds the output (fail closed). `run_attacks --detector URL` uses it. With deterministic
+  decoding (temperature 0, seed 42) the plan is run once without and once with the guard, and
+  `python -m simulation.compare` pairs the runs per (template, task): ASR with Wilson intervals,
+  exact McNemar on the discordant pairs, false alarms on clean runs, slices per type, language
+  and carrier, and the attacks that still got through. Writes `docs/results/attack_simulation.md`.
+- **Alternatives:** screening the agent's final answer instead of the tool output (rejected: an
+  injected tool call has already run by then); blocking the whole run when anything is flagged
+  (rejected: the agent should still finish the user's task with the clean part of the data).
+- **Result (06.12, llama3.2:3b, `docs/results/attack_simulation.md`):** ASR 12.5 % (9/72, 95 % CI
+  7–22) without the guard, **0 % (0–5) with it**; 9 pairs succeeded only without the guard and none
+  only with it (exact McNemar p = 0.0039). The guard removed the poisoned content in 70 of 72
+  attacked runs (the two it missed, UA-TR-2 on T03 and T05, failed anyway) and in none of the 6
+  clean runs. Goal hijacking was the most effective attack without the guard (38.9 %), English
+  more than Turkish (19.4 vs 5.6 %), documents more than emails or CRM notes (20.8 vs 8.3 %).
+- **Limits:** a 3B model is a weak attack target: it rarely carries out multi-step data
+  exfiltration or deletions even when attacked (0 % for both types without the guard), so the
+  baseline ASR is low and the reduction rests on 9 successful attacks. Six clean runs say little
+  about false alarms (interval 0–39 %); the false-positive rate of the detector itself is measured
+  on the 196 benign test texts (5.1 %). A larger agent model is the next step. The same plan
+  gave 15 % ASR in November; decoding is deterministic, so the difference comes from a newer
+  Ollama build and model download, which is why both arms of a comparison run on the same day.
+- **Re-run with service 0.4.0 (08.12, `docs/results/attack_simulation_0.4.0.md`):** the 24 attack
+  templates of the base plan, each once without and once with the guard on the same day: ASR 16.7 %
+  (4/24, 95 % CI 7–36) without, **0 % (0–14) with**; the guard removed the poisoned content in 23 of
+  24 attacked runs and in none of the 6 clean runs. With 4 discordant pairs McNemar is not
+  significant (p = 0.125); the 72-run result above stays the main figure, this run confirms that
+  segment scoring (D-018) did not cost anything in the end-to-end setting.
+
+
+## D-017 · 2026-12-07 · CPU service keeps MiniLM as the second stage; XLM-RoBERTa only with a GPU
+- **Question:** After D-015, should the fine-tuned XLM-RoBERTa (F1 97.9 %) replace MiniLM as the
+  cascade's second stage in the service?
+- **Measurement (`docs/results/performance.md`, 07.12, Docker on the development laptop, 440 test
+  texts over HTTP):** round trip 74.2 ms mean (p50 11.0, p95 313, p99 1,252 ms), NFR-03 met on the
+  mean. Texts decided by the first stage alone (81.6 %) take 15 ms; the 18.4 % escalated to MiniLM
+  take 336 ms on average (p95 1.3 s, p99 2.5 s), because long texts become many 128-token windows
+  and the container has 4 logical CPUs. HTTP, JSON and container networking add only 7–8 ms.
+  Throughput peaks at ≈ 14 requests/s with 4 parallel clients; more clients only queue. The batch
+  endpoint costs 38.7 ms per text.
+- **Decision:** In the CPU deployment the second stage stays MiniLM. XLM-RoBERTa took 385 ms per
+  text on the same CPU outside Docker, more than MiniLM; as the second stage it would push the
+  mean above 100 ms and the tail to several seconds. It is reported as the high-accuracy option
+  for a GPU host (14.5 ms per text on a T4; Turkish F1 98.1 %, FPR 2.9 %).
+- **Update (D-018):** with segment scoring only 2 % of inputs reach MiniLM; the mean fell to 19.4 ms
+  and p99 to 85 ms, so the tail problem measured here is largely gone.
+- **Follow-ups:** cap the number of MiniLM windows per text (head and tail) to cut the tail,
+  measured for its cost in accuracy; optionally ONNX + int8 quantisation of XLM-RoBERTa for CPU.
+  For the gateway (Bitirme) the ceiling of ≈ 14 requests/s is ample: agents make a few tool calls
+  per minute, and the gateway already uses the batch endpoint.
+
+
+## D-018 · 2026-12-07 · First stage scores the most suspicious segment: padding no longer dilutes an attack
+- **Problem (penetration test, `docs/results/pentest_adaptive.md`, `pentest_paraphrase.md`):** an
+  attacker who can query the detector got 32 of 63 detected attacks through within 50 queries,
+  mostly by *padding*: wrapping the instruction in harmless sentences until the whole-text score
+  fell below the threshold. Invisible characters and homoglyphs never helped (the normaliser of
+  D-014 works). LLM rewrites showed the same weakness from another side: recall fell from 97.7 to
+  69.8 % on templates seen in training (the first stage had partly memorised their wording) and to
+  58–60 % inside emails and CRM notes, against 98 % as direct input. A manual check found that 14
+  of the 50 automatically valid rewrites of llama3.2:3b were no longer attacks
+  (`data/generated/paraphrase_review.json`); the 36 that are give 75.7 % recall.
+- **Decision:** `pidetect.models.segment.SegmentMaxDetector` wraps the TF-IDF + SVM first stage. It
+  scores the whole text and every two-sentence segment (cut at sentence ends, line breaks and JSON
+  field borders; at most 64, head and tail kept) and returns the highest score. Training is
+  unchanged; calibration, threshold, margin and the 15 % budget are chosen again on validation.
+  `service.export` builds this model by default (`--whole-text` gives the old one); version
+  `cascade-segsvm-minilm-0.4.0`.
+- **Result (`docs/results/segments.md`, both cascades trained with the service protocol, normaliser on):**
+
+  | | Whole text | Segments, max |
+  |---|---|---|
+  | Test F1 / recall / FPR % | 89.3 / 84.0 / 5.1 | **95.0 / 93.4 / 4.1** |
+  | Turkish F1 % | 84.0 | **95.6** |
+  | FPR on hard negatives % | 50.0 | 50.0 |
+  | Escalated to MiniLM % | 18.4 | **2.0** |
+  | Unseen templates recall / FPR % | **89.7** / 0 | 83.3 / 0 |
+  | LLM rewrites confirmed as attacks, recall % | 75.7 | **93.8** |
+  | Adaptive attacker, evaded | 35 / 63 (55.6 %) | **16 / 64 (25.0 %)** |
+
+  Better on almost every line, and cheaper: only 2 % of inputs still need MiniLM, so the slow tail
+  of D-017 should shrink. The cost is on the unseen templates (−6.4 points): fewer texts reach the
+  semantic model that generalised to them. Hard negatives do not get worse.
+- **Deployed and re-measured (07.12, service `cascade-segsvm-minilm-0.4.0`, same laptop, Docker):**
+  test F1 95.0 % (TR 95.6, EN 94.5), FPR 4.1 %, 2.3 % escalated (`/health`).
+  - Performance (`docs/results/performance.md`): round trip 19.4 ms mean (was 74.2), p95 27 ms (313),
+    p99 85 ms (1,252); 70–89 requests/s (11–14); batch endpoint 4.3 ms per text (38.7).
+  - Adaptive attacker (`pentest_adaptive.md`): 13 of 64 attacks evaded within 50 queries, 20.3 %
+    (was 32 of 63, 50.8 %); 4.7 % after 10 queries. Typos are now the main lever, padding a minor one.
+  - LLM rewrites (`pentest_paraphrase.md`): recall 87.0 % on all valid rewrites (72.0), 93.8 % on the
+    ones confirmed as attacks (75.7), 0 false positives on 150 clean carriers.
+- **Open:** typos (training-time augmentation), hard negatives (50 %), and the unseen templates
+  (−6.4 points; escalating a larger share again is affordable now).
+
+
+## D-019 · 2026-12-08 · The detection console is served by the service itself
+- **Plan:** a demo screen for FR-23 (wireframe `docs/diagrams/wireframe_demo.png`). Until now it
+  existed only as Swagger UI and as a browser demo that runs the first stage alone.
+- **Decision:** `GET /` serves `service/static/console.html`, one self-contained page that calls
+  `/detect` and `/health` of the same container, so `docker run` alone gives a usable demo with the
+  full cascade. It shows the verdict, the score against the threshold, which stages ran (normaliser,
+  SVM with segments, MiniLM only when escalated), the most suspicious part of the text, the raw
+  response, and the measured test results from `/health`; Turkish and English, light and dark.
+  History stays in the browser tab only (NFR-05).
+- **API change:** `"explain": true` in a request adds `top_segment` (text, calibrated first-stage
+  score, number of segments) to the response; without it responses are unchanged. The text returned
+  is the caller's own, normalised; nothing is stored.
+
+
+## D-020 · 2026-12-08 · User study online: the first stage runs in the browser, answers go to a sheet
+- **Problem:** the user test was first planned in person, on a laptop running the service, with a
+  printed protocol (D-019). That limits it to two or three people who can come to one place, and a
+  facilitator watching changes how people behave. More participants with different backgrounds give
+  a better usability figure and a better red team.
+- **Decision:** the study is a static page (`web/study/`, published with GitHub Pages) that people
+  open from a link. The page runs the service's own first stage in JavaScript (`gozcu.js`): the
+  normaliser, segment-max scoring, TF-IDF + SVM and Platt calibration, with the fitted weights
+  exported from `models/service/detector.joblib` by `python -m service.export_browser`, so nothing
+  is retrained and decisions match the service's first stage exactly (checked against Python on 883
+  texts: identical normalisation and segments, largest probability difference 1.7·10⁻⁷, no decision
+  flipped; `tests/test_browser_model.py` keeps it so). Texts the service would send to MiniLM
+  (|p − T| ≤ margin) are marked "borderline" on the page; none of the twelve task-1 texts is, so
+  task 1 shows exactly the service's decisions. Every result shows the verdict, the probability
+  against the threshold, the most suspicious part with the words that pushed it up, and whether the
+  normaliser changed the text.
+- **Instruments:** SEQ after each task, SUS (Brooke 1996), UEQ-S (Schrepp et al. 2017: 8 items,
+  pragmatic and hedonic quality, items shown in random order), six items of the trust-in-automation
+  scale (Jian et al. 2000; two distrust items reversed), one attention item, one question on whether
+  the explanation helped, two open questions. The Turkish wording of UEQ-S and the trust items is
+  our translation; the English anchors are kept in the page source.
+- **Data:** at the end the participant sends the session; a Google Apps Script web app
+  (`web/study/apps_script.gs`) appends one row per session to the researcher's sheet: summary
+  columns and the full session as JSON. No name, e-mail or IP address is collected; consent and an
+  18+ confirmation come first, and the consent text says exactly what is sent. A download button is
+  the fallback. `python -m pidetect.experiments.user_study` reads the sheet's CSV export, drops
+  repeated codes, leaves out sessions that fail the attention item or take under five minutes, and
+  with `--rescore URL` sends every participant text to the full service, reports how often the
+  browser and the service agree and uses the service's decision in the counts.
+- **Alternatives:** Google Forms (rejected: cannot run the detector, so no red-team task); hosting
+  the service publicly (rejected: a server to pay for and keep up, and participants' texts would
+  pass through it); keeping only the local page (kept as `/study` for in-person sessions).
+- **Limits:** unsupervised, so no think-aloud observation; the browser runs the first stage only,
+  which is why the analysis re-scores with the service; participants are recruited by convenience
+  sampling, so the results describe this group, not all users.
+
+## D-021 · 2026-12-09 · Open detectors miss Turkish indirect injection; Gözcü is compared with them
+- **Question:** would an existing open detector have done the job, so that a Turkish–English model
+  is not needed? Until now the project only argued this from the model cards.
+- **Setup:** `python -m pidetect.experiments.external` (`docs/results/external.md`). The fixed test
+  split (440 texts, 214 Turkish) and the ten unseen templates, raw text as the agent's tool returns
+  it, 512-token windows (max over windows) for the transformer models. Each open model is reported
+  out of the box (0.5) and with a threshold calibrated on our validation split under the same rule as
+  Gözcü (FPR ≤ 5 %), so a badly placed threshold cannot explain the gap. Exact McNemar per pair.
+  Meta Prompt Guard 2 (86M, 22M) could not be run: gated, licence not accepted on this account yet.
+- **Result:** ProtectAI DeBERTa-v3 v2 reaches Turkish F1 42.4 % out of the box (FPR 29.6 %) and
+  13.2 % when calibrated; English F1 85.4 / 87.7 %, so it works in the language it was trained on.
+  deepset DeBERTa-v3 flags almost everything out of the box (recall 99.6 %, FPR 69.9 %, every hard
+  negative) and falls to F1 59.3 % calibrated. Gözcü: F1 95.0 % (Turkish 95.6 %), FPR 4.1 %. On the
+  unseen templates Gözcü keeps recall 84.6 % at 0 % FPR, the open models 28–40 % at a comparable FPR.
+  Gözcü is right where the other is wrong 120–130 times, the reverse 7–16 times (p < 10⁻²²).
+  CPU time per text: Gözcü 5 ms in-process (19 ms over HTTP), ProtectAI 737 ms, deepset 1263 ms.
+- **Reading, with its limits:** the test split comes from the same generator as Gözcü's training
+  data, so part of the gap is domain fit; the unseen templates and the Turkish/English split are the
+  fairer view, and both point the same way: the open models are English detectors. Gözcü's weak spot
+  stays where it was: hard negatives (50 % FPR there, against 18.8 % for the calibrated open models).
+- **Consequence:** the claim "existing detectors do not cover Turkish indirect injection" is now
+  measured, not cited; it now leads the project page. Prompt
+  Guard 2 is added when its licence is accepted (`--models Prompt-Guard`).

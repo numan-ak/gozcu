@@ -25,16 +25,21 @@ from pidetect.experiments.baselines import load
 from pidetect.models.classic import TfidfDetector
 from pidetect.models.embedding import EmbeddingDetector, make_encoder
 from pidetect.models.hybrid import HybridDetector
+from pidetect.models.segment import SegmentMaxDetector
 
-from .model import MODEL_DIR, VERSION
+from .model import MODEL_DIR, VERSION, VERSION_WHOLE
 
 
-def export(out: Path = MODEL_DIR, encoder_name: str = "minilm", max_escalation: float | None = 0.15) -> dict:
+def export(out: Path = MODEL_DIR, encoder_name: str = "minilm", max_escalation: float | None = 0.15,
+           segments: bool = True) -> dict:
     splits = load()
     rows = [r for part in splits.values() for r in part]
     train, val, test = splits["train"], splits["val"], splits["test"]
     encoder = make_encoder(encoder_name)
-    detector = HybridDetector(TfidfDetector("svm", seed=42), EmbeddingDetector(encoder))
+    fast = TfidfDetector("svm", seed=42)
+    if segments:  # score the most suspicious two-sentence segment too (D-018)
+        fast = SegmentMaxDetector(fast)
+    detector = HybridDetector(fast, EmbeddingDetector(encoder))
     detector.fit([r["text"] for r in train], [r["label"] for r in train],
                  val_texts=[r["text"] for r in val], val_labels=[r["label"] for r in val])
     encoder.save_cache()
@@ -52,7 +57,8 @@ def export(out: Path = MODEL_DIR, encoder_name: str = "minilm", max_escalation: 
     encoder.model.save(str(out / "encoder"))
     detector.save(out / "detector.joblib")
     meta = {
-        "model_version": VERSION,
+        "model_version": VERSION if segments else VERSION_WHOLE,
+        "segments": segments,
         "encoder": encoder.model_name,
         "threshold": detector.threshold,
         "margin": detector.margin,
@@ -76,8 +82,10 @@ def main() -> None:
     parser.add_argument("--encoder", default="minilm")
     parser.add_argument("--max-escalation", type=float, default=0.15,
                         help="latency budget: share of inputs sent to MiniLM (D-013); 1 = no budget")
+    parser.add_argument("--whole-text", action="store_true",
+                        help="first stage scores the whole text only (the model before D-018)")
     args = parser.parse_args()
-    meta = export(args.out, args.encoder, args.max_escalation)
+    meta = export(args.out, args.encoder, args.max_escalation, segments=not args.whole_text)
     t = meta["test"]
     print(json.dumps(meta, indent=2))
     print(f"\n-> {args.out}   test F1 {t['f1']:.3f} (TR {t['f1_tr']:.3f}, EN {t['f1_en']:.3f}), "

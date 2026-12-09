@@ -48,7 +48,7 @@ def test_threshold_respects_the_false_positive_limit():
 
 
 def test_wilson_matches_the_r2_report():
-    """11 / 72 successful attacks → 95 % CI 9 %–25 % (R2, Table 5.2)."""
+    """11 / 72 successful attacks → 95 % CI 9 %–25 % (first simulation run)."""
     lo, hi = wilson(11, 72)
     assert round(lo, 2) == 0.09 and round(hi, 2) == 0.25
 

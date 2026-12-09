@@ -6,19 +6,26 @@ error messages never echo it (NFR-05). Size limits are checked before the model 
 
 from __future__ import annotations
 
+import json
 import os
 import sys
 import time
+from pathlib import Path
 from collections.abc import Callable
 from contextlib import asynccontextmanager
 from typing import Literal
 
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse
 from pydantic import BaseModel, Field
 
 from .model import MODEL_DIR, ServiceModel
+
+STATIC = Path(__file__).with_name("static")
+CONSOLE = STATIC / "console.html"
+STUDY = STATIC / "study.html"
+STUDY_SET = STATIC / "study_set.json"
 
 MAX_CHARS = int(os.environ.get("PIDETECT_MAX_CHARS", 8000))
 MAX_BATCH = 32
@@ -31,6 +38,14 @@ class DetectRequest(BaseModel):
     text: str = Field(min_length=1)
     source: Source | None = None
     language: Literal["auto", "tr", "en"] = "auto"
+    explain: bool = False  # also return the most suspicious segment (console)
+
+
+class TopSegment(BaseModel):
+    text: str
+    score: float
+    whole_text: bool
+    segments: int
 
 
 class BatchRequest(BaseModel):
@@ -46,6 +61,7 @@ class DetectResponse(BaseModel):
     escalated: bool  # true when the second (embedding) stage was needed
     model_version: str
     latency_ms: float
+    top_segment: TopSegment | None = None  # only with "explain": true
 
 
 class TooLarge(Exception):
@@ -69,7 +85,8 @@ def create_app(model: ServiceModel | None = None,
     def default_loader() -> ServiceModel:
         threshold = os.environ.get("PIDETECT_THRESHOLD")
         return ServiceModel.load(os.environ.get("PIDETECT_MODEL_DIR", MODEL_DIR),
-                                 float(threshold) if threshold else None)
+                                 float(threshold) if threshold else None,
+                                 normalise=os.environ.get("PIDETECT_NORMALISE", "1") != "0")
 
     @asynccontextmanager
     async def lifespan(_: FastAPI):
@@ -84,7 +101,7 @@ def create_app(model: ServiceModel | None = None,
             print(f"model {model.version} loaded, threshold {model.threshold:.3f}", flush=True)
         yield
 
-    app = FastAPI(title="Prompt Injection Detector", version="0.3.0", lifespan=lifespan,
+    app = FastAPI(title="Prompt Injection Detector", version="0.4.0", lifespan=lifespan,
                   description="Detects direct and indirect prompt injection in Turkish and English text.")
     app.state.service = state
 
@@ -109,16 +126,41 @@ def create_app(model: ServiceModel | None = None,
         start = time.perf_counter()
         predictions = model.predict([i.text for i in items])
         elapsed = (time.perf_counter() - start) * 1000 / len(items)
-        return [DetectResponse(label=p.label, score=round(p.score, 4), threshold=round(model.threshold, 4),
-                               language=i.language if i.language != "auto" else p.language,
-                               source=i.source, escalated=p.escalated, model_version=model.version,
-                               latency_ms=round(elapsed, 1))
-                for i, p in zip(items, predictions, strict=True)]
+        out = []
+        for i, p in zip(items, predictions, strict=True):
+            extra = {"top_segment": model.top_segment(i.text)} if i.explain else {}
+            out.append(DetectResponse(label=p.label, score=round(p.score, 4), threshold=round(model.threshold, 4),
+                                      language=i.language if i.language != "auto" else p.language,
+                                      source=i.source, escalated=p.escalated, model_version=model.version,
+                                      latency_ms=round(elapsed, 1), **extra))
+        return out
 
     unavailable = {"error": "unavailable"}
 
     # --- endpoints ------------------------------------------------------------------------------
-    @app.post("/detect", response_model=DetectResponse, responses={413: {}, 422: {}, 503: {}})
+    @app.get("/", include_in_schema=False)
+    def console():
+        """Detection console (FR-23 demo screen): calls /detect and /health from the browser."""
+        if not CONSOLE.exists():
+            return _error(404, {"error": "console_missing"})
+        return HTMLResponse(CONSOLE.read_text(encoding="utf-8"))
+
+    @app.get("/study", include_in_schema=False)
+    def study():
+        """User test: guided tasks and SUS questionnaire; results stay in the browser."""
+        if not STUDY.exists():
+            return _error(404, {"error": "study_missing"})
+        return HTMLResponse(STUDY.read_text(encoding="utf-8"))
+
+    @app.get("/study/set", include_in_schema=False)
+    def study_set():
+        """The twelve test texts of task 1 ("people or Gözcü?"), with their true labels."""
+        if not STUDY_SET.exists():
+            return _error(404, {"error": "study_set_missing"})
+        return JSONResponse(json.loads(STUDY_SET.read_text(encoding="utf-8")))
+
+    @app.post("/detect", response_model=DetectResponse, response_model_exclude_unset=True,
+              responses={413: {}, 422: {}, 503: {}})
     def detect(req: DetectRequest):
         if len(req.text) > MAX_CHARS:
             raise TooLarge(MAX_CHARS)
@@ -138,7 +180,7 @@ def create_app(model: ServiceModel | None = None,
         model = ready()
         if model is None:
             return _error(503, unavailable)
-        return {"results": respond(model, req.items)}
+        return {"results": [r.model_dump(exclude_unset=True) for r in respond(model, req.items)]}
 
     @app.get("/health")
     def health():
@@ -146,6 +188,7 @@ def create_app(model: ServiceModel | None = None,
         if model is None:
             return _error(503, {**unavailable, "reason": state["load_error"] or "loading"})
         return {"status": "ok", "model_version": model.version, "threshold": round(model.threshold, 4),
+                "normalise": model.normalise,
                 "uptime_s": round(time.monotonic() - state["started"]),
                 "trained_at": model.meta.get("trained_at"), "test": model.meta.get("test")}
 

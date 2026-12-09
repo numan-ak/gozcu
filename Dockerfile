@@ -4,7 +4,8 @@
 #   docker build -t pidetect .
 #   docker run --rm -p 8000:8000 pidetect             # -> http://localhost:8000/docs
 #
-# Optional: -e PIDETECT_THRESHOLD=0.9 (stricter), -e PIDETECT_MAX_CHARS=8000
+# Optional: -e PIDETECT_THRESHOLD=0.9 (stricter), -e PIDETECT_MAX_CHARS=8000,
+#           -e PIDETECT_NORMALISE=0 (no Unicode / leetspeak normalisation, D-014)
 
 FROM python:3.13-slim
 

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pidetect"
-version = "0.3.0.dev0"
+version = "0.4.0.dev0"
 description = "Detection of direct and indirect prompt injection against tool-using LLM agents (TR + EN)"
 readme = "README.md"
 license = "MIT"

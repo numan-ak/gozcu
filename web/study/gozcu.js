@@ -142,7 +142,8 @@
       const wins = options.segments === false ? [] : windowsOf(seen, sg.size, sg.max_segments, sg.min_chars);
       const pieces = [seen, ...wins.map((w) => w.text)];
       let best = -Infinity, bi = 0, whole = -Infinity;
-      pieces.forEach((p, i) => { const s = this.raw(p).s; if (i === 0) whole = s; if (s > best) { best = s; bi = i; } });
+      const raws = pieces.map((p) => this.raw(p).s);
+      raws.forEach((s, i) => { if (i === 0) whole = s; if (s > best) { best = s; bi = i; } });
       const score = this.calibrate(best);
       const words = this.raw(pieces[bi], true).contrib
         .filter(([, d]) => d > 0).sort((x, y) => y[1] - x[1]).slice(0, 6).map(([w, d]) => ({ term: w, weight: +d.toFixed(4) }));
@@ -151,6 +152,8 @@
         borderline: Math.abs(score - this.threshold) <= this.margin,
         top: { text: pieces[bi], whole_text: bi === 0, segments: pieces.length - 1, words, parts: bi === 0 ? [] : wins[bi - 1].parts },
         whole_score: this.calibrate(whole), seen,
+        windows: wins.map((w, i) => ({ text: w.text, parts: w.parts, score: this.calibrate(raws[i + 1]) })),
+        language: /[çğıöşüÇĞİÖŞÜ]/.test(seen) ? "tr" : "en",
         normalised: seen !== text,
         ms: +((typeof performance !== "undefined" ? performance : Date).now() - t0).toFixed(1),
         model_version: this.version + "+browser-first-stage",

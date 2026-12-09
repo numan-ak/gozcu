@@ -1,4 +1,8 @@
-name: Deploy browser demo to GitHub Pages
+name: Deploy the site to GitHub Pages
+
+# Static site: the browser demo (web/demo) and the online user study (web/study). Both run the
+# service's first stage in the browser with weights exported from the service model
+# (python -m service.export_browser), so nothing is trained here.
 
 on:
   push:
@@ -17,27 +21,13 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    env:
-      PYTHONPATH: src
-      HF_TOKEN: ${{ secrets.HF_TOKEN }}   # optional: lets the gated HackAPrompt subset download too
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.13"
-      - run: pip install -r requirements.txt
-      - name: Public datasets (gated sets are skipped without a token)
-        run: python -m pidetect.data.public
-        continue-on-error: true
-      - name: Build the dataset
-        run: python -m pidetect.data.build
-      - name: Train and export the browser model
-        run: python web/demo/export_model.py
       - name: Assemble the site
         run: |
-          mkdir site
-          cp web/demo/index.html web/demo/detector.js web/demo/model.json site/
-          mkdir site/study
+          mkdir -p site/study
+          cp web/demo/index.html web/demo/samples.json site/
+          cp web/study/gozcu.js web/study/model.json site/
           cp web/study/index.html web/study/gozcu.js web/study/model.json web/study/study_set.json web/study/config.js site/study/
           touch site/.nojekyll
       - uses: actions/upload-pages-artifact@v5

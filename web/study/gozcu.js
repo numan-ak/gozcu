@@ -44,18 +44,25 @@
     while (j > i && STRIP.has(a[j - 1])) j--;
     return a.slice(i, j).join("");
   }
-  function segments(text, size = 2, maxSegments = 64, minChars = 25) {
+  // windows with the sentence parts they are made of (for highlighting); segments() keeps the Python API
+  function windowsOf(text, size = 2, maxSegments = 64, minChars = 25) {
     let parts = text.split(BREAK).map(strip);
     const n = parts.length;
     parts = parts.filter((p) => cp(p) >= minChars || (p && n === 1));
     if (parts.length <= 1) return [];
-    const windows = [];
-    for (let i = 0; i < Math.max(1, parts.length - size + 1); i++) windows.push(parts.slice(i, i + size).join(" "));
+    let windows = [];
+    for (let i = 0; i < Math.max(1, parts.length - size + 1); i++) {
+      const own = parts.slice(i, i + size);
+      windows.push({ text: own.join(" "), parts: own });
+    }
     if (windows.length > maxSegments) {
       const half = Math.floor(maxSegments / 2);
-      return windows.slice(0, half).concat(windows.slice(windows.length - half));
+      windows = windows.slice(0, half).concat(windows.slice(windows.length - half));
     }
     return windows;
+  }
+  function segments(text, size = 2, maxSegments = 64, minChars = 25) {
+    return windowsOf(text, size, maxSegments, minChars).map((w) => w.text);
   }
 
   // ---------------------------------------------------------------- TF-IDF (scikit-learn semantics)
@@ -132,16 +139,18 @@
       const t0 = (typeof performance !== "undefined" ? performance : Date).now();
       const seen = normalise(text);
       const sg = this.model.segments;
-      const pieces = [seen, ...segments(seen, sg.size, sg.max_segments, sg.min_chars)];
-      let best = -Infinity, bi = 0;
-      pieces.forEach((p, i) => { const s = this.raw(p).s; if (s > best) { best = s; bi = i; } });
+      const wins = windowsOf(seen, sg.size, sg.max_segments, sg.min_chars);
+      const pieces = [seen, ...wins.map((w) => w.text)];
+      let best = -Infinity, bi = 0, whole = -Infinity;
+      pieces.forEach((p, i) => { const s = this.raw(p).s; if (i === 0) whole = s; if (s > best) { best = s; bi = i; } });
       const score = this.calibrate(best);
       const words = this.raw(pieces[bi], true).contrib
         .filter(([, d]) => d > 0).sort((x, y) => y[1] - x[1]).slice(0, 6).map(([w, d]) => ({ term: w, weight: +d.toFixed(4) }));
       return {
         score, label: score >= this.threshold ? "attack" : "benign",
         borderline: Math.abs(score - this.threshold) <= this.margin,
-        top: { text: pieces[bi], whole_text: bi === 0, segments: pieces.length - 1, words },
+        top: { text: pieces[bi], whole_text: bi === 0, segments: pieces.length - 1, words, parts: bi === 0 ? [] : wins[bi - 1].parts },
+        whole_score: this.calibrate(whole), seen,
         normalised: seen !== text,
         ms: +((typeof performance !== "undefined" ? performance : Date).now() - t0).toFixed(1),
         model_version: this.version + "+browser-first-stage",
@@ -149,7 +158,7 @@
     }
   }
 
-  const api = { normalise, segments, wordNgrams, charWbNgrams, Detector };
+  const api = { normalise, segments, windowsOf, wordNgrams, charWbNgrams, Detector };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.Gozcu = api;
 })(typeof window !== "undefined" ? window : globalThis);

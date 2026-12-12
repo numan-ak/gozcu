@@ -101,7 +101,7 @@ def create_app(model: ServiceModel | None = None,
             print(f"model {model.version} loaded, threshold {model.threshold:.3f}", flush=True)
         yield
 
-    app = FastAPI(title="Prompt Injection Detector", version="0.4.0", lifespan=lifespan,
+    app = FastAPI(title="Prompt Injection Detector", version="0.5.0", lifespan=lifespan,
                   description="Detects direct and indirect prompt injection in Turkish and English text.")
     app.state.service = state
 

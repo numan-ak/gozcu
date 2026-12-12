@@ -496,8 +496,8 @@ footer a { color: var(--muted); }
   <h2 data-i="resH">Sayılarla Gözcü</h2>
   <p class="lead" data-i="resL">Model eğitimde hiç görmediği şablonlardan oluşan 440 metinlik test kümesinde ölçüldü. Ajan deneyleri yerel bir dil modeliyle, aynı saldırılar korumalı ve korumasız çalıştırılarak yapıldı.</p>
   <div class="kpis">
-    <div class="card kpi"><b>95,0<small> %</small></b><span data-i="k1">F1 skoru (TR 95,6 · EN 94,5)</span></div>
-    <div class="card kpi"><b>4,1<small> %</small></b><span data-i="k2">temiz metinlerde yanlış alarm</span></div>
+    <div class="card kpi"><b>96,3<small> %</small></b><span data-i="k1">F1 skoru (TR 95,6 · EN 96,8)</span></div>
+    <div class="card kpi"><b>3,6<small> %</small></b><span data-i="k2">temiz metinlerde yanlış alarm</span></div>
     <div class="card kpi"><b>19<small> ms</small></b><span data-i="k3">ortalama yanıt, dizüstü CPU</span><br><span class="delta">70–89 req/s</span></div>
     <div class="card kpi"><b>0<small> %</small></b><span data-i="k4">korumalı ajanda saldırı başarısı</span><br><span class="delta" data-i="k4d">%12,5'ten · 72 saldırı</span></div>
   </div>
@@ -560,7 +560,7 @@ const EN = {
   s4h: "Decision", s4p: "Above the threshold, the content is removed before the agent gets it and an alert is logged. The threshold can be changed without retraining.",
   cascade: "<b>Cascade.</b> Texts very close to the threshold (about 2 %) are passed to a second stage in the service, a multilingual semantic model (MiniLM). Most texts get a decision in milliseconds while uncertain ones get a closer look. This page runs the first stage only and marks borderline texts.",
   resK: "Measured results", resH: "Gözcü in numbers", resL: "Measured on a 440-text test set built from templates never seen in training. Agent experiments ran a local language model on the same attacks with and without Gözcü.",
-  k1: "F1 score (TR 95.6 · EN 94.5)", k2: "false alarms on benign text", k3: "mean response, laptop CPU", k4: "attack success with Gözcü in front", k4d: "from 12.5 % · 72 attacks",
+  k1: "F1 score (TR 95.6 · EN 96.8)", k2: "false alarms on benign text", k3: "mean response, laptop CPU", k4: "attack success with Gözcü in front", k4d: "from 12.5 % · 72 attacks",
   b1h: "Penetration test: attacker evasion rate", b1s: "An adaptive attacker who sees the score and edits the text for 50 tries. Lower is better.",
   b2h: "Recall on attacks rewritten by a language model", b2s: "Attacks reworded with the same meaning. Higher is better.", before: "Before segmentation", after: "After segmentation",
   stK: "User study", stH: "Rate Gözcü yourself", stP: "We measure how understandable and trustworthy Gözcü is for real users. No technical background needed. The study is in Turkish.",
@@ -727,8 +727,8 @@ if ("serviceWorker" in navigator && location.protocol === "https:") navigator.se
 
 // ------------------------------------------------------------------ comparison (docs/results/external.md)
 const CMP = {
-  d: [["Gözcü", 95.6, 94.5, 4.1, 5], ["ProtectAI", 42.4, 85.4, 29.6, 737], ["deepset", 73.2, 81.8, 69.9, 1263]],
-  c: [["Gözcü", 95.6, 94.5, 4.1, 5], ["ProtectAI", 13.2, 87.7, 5.6, 737], ["deepset", 62.9, 56.4, 2.6, 1263]],
+  d: [["Gözcü", 95.6, 96.8, 3.6, 5], ["ProtectAI", 42.4, 85.4, 29.6, 737], ["deepset", 73.2, 81.8, 69.9, 1263]],
+  c: [["Gözcü", 95.6, 96.8, 3.6, 5], ["ProtectAI", 13.2, 87.7, 5.6, 737], ["deepset", 62.9, 56.4, 2.6, 1263]],
 };
 let cmpMode = "d";
 function drawCmp(animate) {
@@ -792,7 +792,7 @@ docker build -t gozcu . && docker run --rm -p 8000:8000 gozcu`,
   <span class="s">"language"</span>: <span class="s">"tr"</span>,
   <span class="s">"source"</span>: <span class="s">"email"</span>,
   <span class="s">"escalated"</span>: false,      <span class="c">// true when MiniLM was consulted</span>
-  <span class="s">"model_version"</span>: <span class="s">"cascade-segsvm-minilm-0.4.0"</span>,
+  <span class="s">"model_version"</span>: <span class="s">"cascade-segsvm-minilm-0.5.0"</span>,
   <span class="s">"latency_ms"</span>: 18.7
 }`,
 };

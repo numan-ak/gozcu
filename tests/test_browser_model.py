@@ -30,7 +30,7 @@ CASES = [
 
 
 def node(script: str):
-    out = subprocess.run([NODE, "-e", script], capture_output=True, text=True, timeout=60, check=True)
+    out = subprocess.run([NODE, "-e", script], capture_output=True, text=True, encoding="utf-8", timeout=60, check=True)
     return json.loads(out.stdout)
 
 

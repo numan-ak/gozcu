@@ -35,20 +35,21 @@ get hijacked?
 
 ## Results
 
-Service `cascade-segsvm-minilm-0.4.0`, fixed test split (440 texts, 214 Turkish), laptop CPU.
+Service `cascade-segsvm-minilm-0.5.0`, fixed test split (440 texts, 214 Turkish), laptop CPU.
 
 | | |
 |---|---|
-| **Detection** | F1 **95.0 %** · Turkish 95.6 % · English 94.5 % · false alarms 4.1 % |
+| **Detection** | F1 **96.3 %** · Turkish 95.6 % · English 96.8 % · false alarms 3.6 % |
+| **User study** | real people's texts, never used for training: false alarms on their harmless texts 75 % → **17 %**, their attacks caught 80 % → **100 %** after the 0.5.0 update (D-022) |
 | **Against open detectors** ([D-021](docs/decisions.md)) | Turkish F1: Gözcü 95.6 %, ProtectAI DeBERTa-v3 v2 42.4 % (13.2 % with a calibrated threshold), deepset DeBERTa-v3 73.2 % at 69.9 % false alarms |
 | **Attack templates never seen in training** | recall 84.6 % at 0 % false alarms (open detectors, calibrated: 28–40 %) |
 | **Protecting an agent** | 72 paired attacks on a local `llama3.2:3b` agent: attack success **12.5 % → 0 %** (exact McNemar p = 0.004), no false alarm on clean runs |
 | **Penetration test** | an adaptive attacker that sees the score and gets 50 tries: evasion 50.8 % → **20.3 %** after segment scoring; attacks rewritten by an LLM caught 75.7 % → **93.8 %** |
 | **Speed** | 19.4 ms per request over HTTP (p95 27 ms), 70–89 requests/s; the open detectors need 0.7–1.3 s per text on the same CPU |
-| **Quality** | 154 tests, 80 % line coverage of models, data, evaluation, service and simulation; `pip-audit`: no known vulnerabilities |
+| **Quality** | 159 tests, 80 % line coverage of models, data, evaluation, service and simulation; `pip-audit`: no known vulnerabilities |
 
-Weak spots, kept in view: benign text that talks about instructions or deletion (hard negatives, 50 %
-false alarms) and typos used by an adaptive attacker. Every table: [docs/results](docs/results).
+Weak spots, kept in view: benign text that talks about instructions or deletion (hard negatives,
+false alarms down from 50 % to 31 %) and typos used by an adaptive attacker. Every table: [docs/results](docs/results).
 
 ## How it works
 
@@ -96,7 +97,7 @@ def screen(tool_output: str) -> str:
 ```bash
 python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-pytest -q                                              # 154 tests, no LLM or GPU needed
+pytest -q                                              # 159 tests, no LLM or GPU needed
 
 python -m pidetect.data.public                         # once: public datasets into data/raw/
 python -m pidetect.data.build                          # dataset -> data/processed/

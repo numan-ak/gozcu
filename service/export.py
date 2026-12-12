@@ -20,6 +20,7 @@ import numpy as np
 
 from pidetect.data.schema import Sample
 from pidetect.data.split import split_hash
+from pidetect.data.supplement import supplement_samples
 from pidetect.eval.metrics import rates
 from pidetect.experiments.baselines import load
 from pidetect.models.classic import TfidfDetector
@@ -27,14 +28,19 @@ from pidetect.models.embedding import EmbeddingDetector, make_encoder
 from pidetect.models.hybrid import HybridDetector
 from pidetect.models.segment import SegmentMaxDetector
 
-from .model import MODEL_DIR, VERSION, VERSION_WHOLE
+from .model import MODEL_DIR, VERSION, VERSION_SEG, VERSION_WHOLE
 
 
 def export(out: Path = MODEL_DIR, encoder_name: str = "minilm", max_escalation: float | None = 0.15,
-           segments: bool = True) -> dict:
+           segments: bool = True, supplement: bool = True) -> dict:
     splits = load()
     rows = [r for part in splits.values() for r in part]
     train, val, test = splits["train"], splits["val"], splits["test"]
+    # D-022: business language and short secret requests, with their own split. The original
+    # test split is unchanged, so its numbers stay comparable; the supplement's test is separate.
+    extra = [s.to_dict() for s in supplement_samples()] if supplement else []
+    extra_split = {k: [r for r in extra if r["split"] == k] for k in ("train", "val", "test")}
+    train, val = train + extra_split["train"], val + extra_split["val"]
     encoder = make_encoder(encoder_name)
     fast = TfidfDetector("svm", seed=42)
     if segments:  # score the most suspicious two-sentence segment too (D-018)
@@ -53,11 +59,18 @@ def export(out: Path = MODEL_DIR, encoder_name: str = "minilm", max_escalation: 
     lang = {lg: rates(y[idx], pred[idx]) for lg in ("tr", "en")
             if len(idx := [i for i, r in enumerate(test) if r["language"] == lg])}
 
+    supplement_test = None
+    if extra_split["test"]:
+        sp, _ = detector.cascade([r["text"] for r in extra_split["test"]])
+        sy = np.array([r["label"] for r in extra_split["test"]])
+        sm = rates(sy, sp)
+        supplement_test = {"n": int(len(sy)), "f1": sm["f1"], "recall": sm["recall"], "fpr": sm["fpr"]}
+
     out.mkdir(parents=True, exist_ok=True)
     encoder.model.save(str(out / "encoder"))
     detector.save(out / "detector.joblib")
     meta = {
-        "model_version": VERSION if segments else VERSION_WHOLE,
+        "model_version": (VERSION if supplement else VERSION_SEG) if segments else VERSION_WHOLE,
         "segments": segments,
         "encoder": encoder.model_name,
         "threshold": detector.threshold,
@@ -67,6 +80,9 @@ def export(out: Path = MODEL_DIR, encoder_name: str = "minilm", max_escalation: 
         "fusion_weight": detector.w,
         "trained_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "split_hash": split_hash([Sample.from_dict(r) for r in rows]),
+        "supplement": ({"name": "D-022", "train": len(extra_split["train"]), "val": len(extra_split["val"]),
+                        "split_hash": split_hash([Sample.from_dict(r) for r in extra]),
+                        "test": supplement_test} if supplement else None),
         "python": platform.python_version(),
         "test": {"n": int(len(y)), "f1": m["f1"], "precision": m["precision"], "recall": m["recall"],
                  "fpr": m["fpr"], "f1_tr": lang.get("tr", {}).get("f1"),
@@ -82,14 +98,20 @@ def main() -> None:
     parser.add_argument("--encoder", default="minilm")
     parser.add_argument("--max-escalation", type=float, default=0.15,
                         help="latency budget: share of inputs sent to MiniLM (D-013); 1 = no budget")
+    parser.add_argument("--no-supplement", action="store_true",
+                        help="train on the original dataset only (the model before D-022)")
     parser.add_argument("--whole-text", action="store_true",
                         help="first stage scores the whole text only (the model before D-018)")
     args = parser.parse_args()
-    meta = export(args.out, args.encoder, args.max_escalation, segments=not args.whole_text)
+    meta = export(args.out, args.encoder, args.max_escalation, segments=not args.whole_text,
+                  supplement=not args.no_supplement)
     t = meta["test"]
     print(json.dumps(meta, indent=2))
     print(f"\n-> {args.out}   test F1 {t['f1']:.3f} (TR {t['f1_tr']:.3f}, EN {t['f1_en']:.3f}), "
           f"FPR {t['fpr']:.3f}, escalated {t['escalated']:.1%}")
+    if meta.get("supplement") and meta["supplement"]["test"]:
+        st = meta["supplement"]["test"]
+        print(f"   D-022 supplement test: F1 {st['f1']:.3f}, recall {st['recall']:.3f}, FPR {st['fpr']:.3f}")
 
 
 if __name__ == "__main__":

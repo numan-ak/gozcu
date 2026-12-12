@@ -27,7 +27,8 @@ from pidetect.models.hybrid import HybridDetector
 from pidetect.models.segment import SegmentMaxDetector, segments
 
 MODEL_DIR = Path("models/service")
-VERSION = "cascade-segsvm-minilm-0.4.0"  # first stage scores segments too (D-018)
+VERSION = "cascade-segsvm-minilm-0.5.0"  # D-022: business language and short secret requests
+VERSION_SEG = "cascade-segsvm-minilm-0.4.0"  # first stage scores segments too (D-018)
 VERSION_WHOLE = "cascade-svm-minilm-0.3.0"
 
 

@@ -34,20 +34,21 @@ saldırılarla eğitilip değerlendirilir ve asıl önemli yerde ölçülür: aj
 
 ## Sonuçlar
 
-Servis `cascade-segsvm-minilm-0.4.0`, sabit test kümesi (440 metin, 214'ü Türkçe), dizüstü işlemci.
+Servis `cascade-segsvm-minilm-0.5.0`, sabit test kümesi (440 metin, 214'ü Türkçe), dizüstü işlemci.
 
 | | |
 |---|---|
-| **Tespit** | F1 **%95,0** · Türkçe %95,6 · İngilizce %94,5 · yanlış alarm %4,1 |
+| **Tespit** | F1 **%96,3** · Türkçe %95,6 · İngilizce %96,8 · yanlış alarm %3,6 |
+| **Kullanıcı testi** | gerçek kişilerin yazdığı, eğitimde hiç kullanılmamış metinler: zararsız metinlerinde yanlış alarm %75 → **%17**, yazdıkları saldırıları yakalama %80 → **%100** (0.5.0 güncellemesi, D-022) |
 | **Açık algılayıcılarla karşılaştırma** ([D-021](docs/decisions.md)) | Türkçe F1: Gözcü %95,6; ProtectAI DeBERTa-v3 v2 %42,4 (eşik ayarlı %13,2); deepset DeBERTa-v3 %73,2 ama %69,9 yanlış alarmla |
 | **Eğitimde hiç görülmemiş saldırı şablonları** | %0 yanlış alarmla %84,6 yakalama (eşiği ayarlı açık algılayıcılar: %28 ile %40 arası) |
 | **Ajanı koruma** | Yerel bir `llama3.2:3b` ajanına 72 eşleştirilmiş saldırı: saldırı başarısı **%12,5 → %0** (kesin McNemar p = 0,004), temiz koşularda yanlış alarm yok |
 | **Sızma testi** | Skoru gören ve 50 deneme hakkı olan uyarlamalı saldırgan: atlatma oranı bölümlemeyle %50,8 → **%20,3**; dil modeliyle yeniden yazılan saldırıları yakalama %75,7 → **%93,8** |
 | **Hız** | HTTP üzerinden istek başına 19,4 ms (p95 27 ms), saniyede 70 ile 89 istek; açık algılayıcılar aynı işlemcide metin başına 0,7 ile 1,3 sn |
-| **Kalite** | 154 test; modeller, veri, değerlendirme, servis ve simülasyon kodunda %80 satır kapsamı; `pip-audit`: bilinen açık yok |
+| **Kalite** | 159 test; modeller, veri, değerlendirme, servis ve simülasyon kodunda %80 satır kapsamı; `pip-audit`: bilinen açık yok |
 
 Göz önünde tutulan zayıf noktalar: talimattan ya da silmeden bahseden zararsız metinler (zor temiz
-metinler, %50 yanlış alarm) ve uyarlamalı saldırganın kullandığı yazım hataları. Tüm tablolar:
+metinler, yanlış alarm %50'den %31'e indi) ve uyarlamalı saldırganın kullandığı yazım hataları. Tüm tablolar:
 [docs/results](docs/results).
 
 ## Nasıl çalışır
@@ -96,7 +97,7 @@ def screen(tool_output: str) -> str:
 ```bash
 python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
-pytest -q                                              # 154 test, dil modeli ya da GPU gerekmez
+pytest -q                                              # 159 test, dil modeli ya da GPU gerekmez
 
 python -m pidetect.data.public                         # bir kez: açık veri setleri -> data/raw/
 python -m pidetect.data.build                          # veri seti -> data/processed/

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "pidetect"
-version = "0.4.0.dev0"
+version = "0.5.0.dev0"
 description = "Detection of direct and indirect prompt injection against tool-using LLM agents (TR + EN)"
 readme = "README.md"
 license = "MIT"
@@ -32,6 +32,7 @@ select = ["E", "F", "W", "B"]
 "simulation/tools/data.py" = ["E501"]
 "src/pidetect/data/carriers.py" = ["E501"]
 "src/pidetect/data/hard_negatives.py" = ["E501"]
+"src/pidetect/data/supplement.py" = ["E501"]
 "src/pidetect/models/rules.py" = ["E501"]
 # the test file is grouped by component, each group imports what it tests
 "tests/test_simulation.py" = ["E402"]

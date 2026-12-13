@@ -78,10 +78,17 @@ attacks run again with Gözcü screening every tool output.
 
 **Service.** FastAPI: `POST /detect`, `POST /detect/batch`, `GET /health`, a detection console at `/`
 and a local user-study page at `/study`. Submitted texts are never stored.
+The console keeps a session history (this tab only) with a score timeline, CSV export and batch
+screening of a .txt, .csv or .jsonl file.
 
 **In the browser.** The first stage runs in JavaScript with the service's own weights
 (`web/study/gozcu.js`, identical to Python on 883 texts): the [demo](https://numan-ak.github.io/gozcu/)
 and the online user study use it.
+
+**Chrome extension.** [`extension/`](extension/README.md) runs the same first stage inside Chrome:
+text pasted into ChatGPT, Gemini or Copilot is checked as it is pasted, any selected text can be
+checked from the right-click menu, and nothing leaves the device (D-023).
+Download: [gozcu-extension.zip](https://numan-ak.github.io/gozcu/gozcu-extension.zip), then *Load unpacked*.
 
 ## Use it
 
@@ -153,6 +160,7 @@ gozcu/
 ├── service/         FastAPI service, console and study pages, model and browser export
 ├── web/demo/        Project page and browser demo (GitHub Pages)
 ├── web/study/       Online user study: browser engine, page, Apps Script receiver
+├── extension/       Chrome extension: checks text pasted into AI chats, on the device
 ├── tests/
 └── docs/            Analysis, diagrams, decisions, results
 ```

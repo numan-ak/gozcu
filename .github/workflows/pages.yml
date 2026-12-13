@@ -29,6 +29,7 @@ jobs:
           cp web/demo/index.html web/demo/samples.json web/demo/manifest.webmanifest web/demo/sw.js web/demo/icon-*.png web/demo/og*.jpg site/
           cp web/study/gozcu.js web/study/model.json site/
           cp web/study/index.html web/study/gozcu.js web/study/model.json web/study/study_set.json web/study/config.js site/study/
+          (cd extension && zip -qr ../site/gozcu-extension.zip . -x 'README.md')   # Chrome extension, load unpacked
           touch site/.nojekyll
       - uses: actions/upload-pages-artifact@v5
         with:

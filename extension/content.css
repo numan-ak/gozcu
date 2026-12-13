@@ -1,0 +1,2 @@
+/* only the host element lives in the page; the card itself is inside a shadow root */
+#gozcu-host { all: initial; position: fixed; z-index: 2147483647; right: 20px; bottom: 20px; }

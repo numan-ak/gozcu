@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="popup.css">
+<title>Gözcü</title>
+</head>
+<body>
+  <header>
+    <img src="icons/icon-32.png" width="28" height="28" alt="">
+    <div><b>Gözcü</b><small data-t="tag"></small></div>
+    <label class="switch" title=""><input type="checkbox" id="enabled"><span></span></label>
+  </header>
+  <main>
+    <label for="text" class="lbl" data-t="paste"></label>
+    <textarea id="text" rows="6" spellcheck="false"></textarea>
+    <button id="scan" data-t="scan"></button>
+    <section id="result" hidden>
+      <div class="verdict"><span class="dot"></span><b id="vtitle"></b><span id="vpct"></span></div>
+      <div class="track"><div class="fill" id="fill"></div></div>
+      <div class="lbl" data-t="part"></div>
+      <div class="part" id="part"></div>
+    </section>
+    <div class="stats"><div><b id="scanned">0</b><span data-t="scanned"></span></div><div><b id="flagged">0</b><span data-t="flagged"></span></div></div>
+    <p class="note" data-t="where"></p>
+    <p class="note lock" data-t="privacy"></p>
+  </main>
+  <footer><span id="version"></span><a href="https://numan-ak.github.io/gozcu/" target="_blank" rel="noopener" data-t="site"></a></footer>
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+{
+  "name": { "message": "Gözcü: istem enjeksiyonu algılayıcı" },
+  "description": { "message": "Yapay zekâ sohbetine yapıştırdığınız e-posta, belge ve sayfalarda gizli talimat arar. Her şey cihazınızda çalışır, hiçbir metin dışarı gönderilmez." },
+  "menu": { "message": "Gözcü ile tara" }
+}

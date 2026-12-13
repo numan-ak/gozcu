@@ -484,3 +484,20 @@ why the project looks the way it does.
   not an independent benchmark. The agent protection (FR-08), penetration and performance numbers
   were measured with 0.4.0 and are re-run with 0.5.0.
 
+## D-023 · 2026-12-12 · Gözcü where people paste text: a Chrome extension, and a console that remembers the session
+- **Context:** the user study showed how people actually meet indirect injection: they paste an
+  email or a document into a chat assistant and ask for a summary. The service protects an agent's
+  tools; nothing protected that paste.
+- **Decision, extension:** a Manifest V3 extension (`extension/`) with the browser first stage
+  (`gozcu.js` and `model.json`, byte-identical to `web/study/`, checked by `tests/test_extension.py`).
+  Text pasted into ChatGPT, Gemini or Copilot is scanned in the background worker as it is pasted;
+  a card in a shadow root shows the probability, the most suspicious part and the words behind the
+  verdict. The paste is never blocked, the person decides. On any other page, selected text is
+  scanned from the right-click menu. Permissions are kept narrow: no host permission for all sites,
+  `activeTab` + `scripting` only for the page the person right-clicked; no network request at all.
+- **Decision, console:** the detection console keeps the session in the tab only (as before, NFR-05)
+  and now shows counters, a score timeline against the threshold, CSV export (cells that a
+  spreadsheet would run as formulas are escaped) and batch screening of a .txt, .csv or .jsonl
+  file through `/detect/batch` in chunks the service accepts.
+- **Limits:** the extension runs the first stage only, so borderline texts are marked, not decided
+  by MiniLM; it is installed unpacked until it is published in the Chrome Web Store.

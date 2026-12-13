@@ -104,6 +104,28 @@ pre .k { color: #7FD3A8; } pre .s { color: #FFB59E; }
 .tag { font: 700 11px var(--sans); letter-spacing: .08em; border-radius: 999px; padding: 3px 8px; }
 .tag.attack { background: var(--redbg); color: var(--red); } .tag.benign { background: var(--mint); color: var(--green); }
 .err { color: var(--red); font-size: 13px; margin-top: 8px; min-height: 18px; }
+.sess { margin-top: 18px; border-top: 1px dashed var(--line); padding-top: 14px; }
+.sess .head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.sess .head b { font-size: 13.5px; }
+.sess .head .sp { flex: 1; }
+.mini { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.mini div { background: var(--bg); border-radius: 10px; padding: 8px 10px; }
+.mini span { display: block; font-size: 11px; color: var(--dim); font-weight: 600; }
+.mini b { font-family: var(--mono); font-size: 14px; }
+.tl { position: relative; height: 64px; margin: 12px 0 4px; border-radius: 10px; background: var(--bg); overflow: hidden; }
+.tl .tline { position: absolute; left: 0; right: 0; border-top: 1px dashed var(--red); opacity: .7; }
+.tl i { position: absolute; width: 9px; height: 9px; border-radius: 50%; transform: translate(-50%, 50%); background: var(--green); box-shadow: 0 0 0 2px var(--card); cursor: pointer; }
+.tl i.attack { background: var(--red); }
+.tl i.esc { outline: 2px solid var(--amber, #B7791F); outline-offset: 1px; }
+.tl .empty { position: absolute; inset: 0; display: grid; place-items: center; color: var(--dim); font-size: 12px; }
+.ghost { border: 1px solid var(--line); background: transparent; color: var(--muted); border-radius: 999px; padding: 5px 11px; font: 600 12px var(--sans); cursor: pointer; }
+.ghost:hover { color: var(--ink); border-color: var(--green); }
+.ghost:disabled { opacity: .45; cursor: not-allowed; }
+.hist tr.hrow { cursor: pointer; } .hist tr.hrow:hover td { background: var(--bg); }
+.drop { margin-top: 10px; border: 1.5px dashed var(--line); border-radius: 12px; padding: 10px 12px; font-size: 12.5px; color: var(--muted); display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.drop.on { border-color: var(--green); background: var(--mint); }
+.prog { height: 5px; border-radius: 3px; background: var(--bg); overflow: hidden; flex-basis: 100%; display: none; }
+.prog i { display: block; height: 100%; width: 0; background: var(--green); transition: width .2s; }
 footer { margin-top: 22px; color: var(--dim); font-size: 12.5px; text-align: center; }
 @media (max-width: 600px) {
   header { flex-wrap: wrap; gap: 10px; }
@@ -115,6 +137,7 @@ footer { margin-top: 22px; color: var(--dim); font-size: 12.5px; text-align: cen
   .kpi:last-child { grid-column: 1 / -1; }
   .pipe { grid-template-columns: repeat(2, 1fr); }
   .stats { grid-template-columns: 1fr 1fr; }
+  .mini { grid-template-columns: 1fr 1fr; }
   .wrap { padding: 0 14px 32px; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
@@ -161,9 +184,27 @@ footer { margin-top: 22px; color: var(--dim); font-size: 12.5px; text-align: cen
         <span class="hint" data-i18n="hint"></span>
       </div>
       <div class="err" id="err"></div>
-      <div class="hist">
-        <table><thead><tr><th data-i18n="hT"></th><th data-i18n="hV"></th><th>score</th><th>ms</th></tr></thead><tbody id="hist"></tbody></table>
-        <p class="sub" style="margin-top:8px" data-i18n="hNote"></p>
+      <div class="drop" id="drop">
+        <span data-i18n="batchHint"></span>
+        <button class="ghost" id="pick" type="button" data-i18n="batchPick"></button>
+        <input type="file" id="file" accept=".txt,.csv,.jsonl,.json" hidden>
+        <div class="prog" id="prog"><i id="progI"></i></div>
+      </div>
+      <div class="sess">
+        <div class="head"><b data-i18n="sTitle"></b><span class="sp"></span>
+          <button class="ghost" id="csv" type="button" data-i18n="sCsv" disabled></button>
+          <button class="ghost" id="clear" type="button" data-i18n="sClear" disabled></button></div>
+        <div class="mini">
+          <div><span data-i18n="sN"></span><b id="sN">0</b></div>
+          <div><span data-i18n="sA"></span><b id="sA">0</b></div>
+          <div><span data-i18n="sE"></span><b id="sE">·</b></div>
+          <div><span data-i18n="sL"></span><b id="sL">·</b></div>
+        </div>
+        <div class="tl" id="tl" aria-hidden="true"></div>
+        <div class="hist">
+          <table><thead><tr><th data-i18n="hT"></th><th data-i18n="hV"></th><th>score</th><th>ms</th></tr></thead><tbody id="hist"></tbody></table>
+          <p class="sub" style="margin-top:8px" data-i18n="hNote"></p>
+        </div>
       </div>
     </section>
 
@@ -205,7 +246,10 @@ const SAMPLES = [
 const T = {
   tr: { tagline: "istem enjeksiyonu tespit konsolu", inTitle: "Ajanın okuyacağı içerik",
     inSub: "Bir e-postayı, belgeyi ya da CRM notunu yapıştırın; servis ajan okumadan önce karar verir. Metin sunucuda saklanmaz.",
-    go: "Tara", hint: "Ctrl + Enter", hT: "Metin", hV: "Karar", hNote: "Geçmiş yalnızca bu sekmede tutulur; sayfayı kapatınca silinir.",
+    go: "Tara", hint: "Ctrl + Enter", hT: "Metin", hV: "Karar", hNote: "Geçmiş yalnızca bu sekmede tutulur; sayfayı kapatınca silinir. Bir satıra tıklayınca sonucu yeniden açılır.",
+    batchHint: "Toplu tarama: .txt (her satır bir metin), .csv (ilk sütun) ya da .jsonl (text alanı) bırakın.", batchPick: "Dosya seç",
+    batchRun: "taranıyor", batchDone: "metin tarandı", batchEmpty: "Dosyada taranacak metin bulunamadı.",
+    sTitle: "Bu oturum", sN: "taranan", sA: "saldırı", sE: "MiniLM'e giden", sL: "ortalama gecikme", sCsv: "CSV indir", sClear: "Temizle",
     vTitle: "Karar", vSub: "Kademeli dedektör: normalleştirici, parçaları da puanlayan TF-IDF + SVM, gerekirse çok dilli MiniLM.",
     score: "saldırı olasılığı", p1: "1 · Normalleştir", p1s: "görünmez karakter, homoglif, leet",
     p2: "2 · SVM + parçalar", p2s: "metin ve her iki cümle", p3: "3 · MiniLM", p3s: "yalnızca eşiğe yakınsa", p4: "4 · Karar",
@@ -219,7 +263,10 @@ const T = {
     foot: "Gözcü · Numan Ak · MIT lisansı · metinler saklanmaz, kayıt tutulmaz" },
   en: { tagline: "prompt injection detection console", inTitle: "Content the agent is about to read",
     inSub: "Paste an email, a document or a CRM note; the service decides before the agent reads it. Nothing is stored on the server.",
-    go: "Screen", hint: "Ctrl + Enter", hT: "Text", hV: "Verdict", hNote: "History lives in this tab only and is gone when you close it.",
+    go: "Screen", hint: "Ctrl + Enter", hT: "Text", hV: "Verdict", hNote: "History lives in this tab only and is gone when you close it. Click a row to open its result again.",
+    batchHint: "Batch: drop a .txt (one text per line), .csv (first column) or .jsonl (text field).", batchPick: "Choose a file",
+    batchRun: "screening", batchDone: "texts screened", batchEmpty: "No text to screen in this file.",
+    sTitle: "This session", sN: "screened", sA: "attacks", sE: "sent to MiniLM", sL: "mean latency", sCsv: "Download CSV", sClear: "Clear",
     vTitle: "Verdict", vSub: "Cascade detector: normaliser, TF-IDF + SVM that also scores segments, multilingual MiniLM when needed.",
     score: "attack probability", p1: "1 · Normalise", p1s: "invisible chars, homoglyphs, leet",
     p2: "2 · SVM + segments", p2s: "text and every two sentences", p3: "3 · MiniLM", p3s: "only near the threshold", p4: "4 · Decision",
@@ -307,10 +354,89 @@ function render(r) {
 }
 
 function renderHist() {
-  $("hist").innerHTML = history.slice(0, 8).map((h) =>
-    `<tr><td class="t" title="${esc(h.text)}">${esc(h.text)}</td><td><span class="tag ${h.r.label}">${T[lang][h.r.label]}</span></td>` +
-    `<td><b style="font-family:var(--mono)">${h.r.score.toFixed(2)}</b></td><td>${h.r.latency_ms}</td></tr>`).join("");
+  const L = T[lang];
+  $("hist").innerHTML = history.slice(0, 8).map((h, i) =>
+    `<tr class="hrow" data-i="${i}"><td class="t" title="${esc(h.text)}">${esc(h.text)}</td><td><span class="tag ${h.r.label}">${L[h.r.label]}</span></td>` +
+    `<td><b style="font-family:var(--mono)">${h.r.score.toFixed(2)}</b></td><td>${h.r.latency_ms ?? "·"}</td></tr>`).join("");
+  const n = history.length, attacks = history.filter((h) => h.r.label === "attack").length;
+  const escN = history.filter((h) => h.r.escalated).length;
+  const lat = history.filter((h) => h.r.latency_ms != null);
+  $("sN").textContent = n; $("sA").textContent = n ? `${attacks} · ${Math.round(attacks / n * 100)}%` : "0";
+  $("sE").textContent = n ? Math.round(escN / n * 100) + "%" : "·";
+  $("sL").textContent = lat.length ? (lat.reduce((s, h) => s + h.r.latency_ms, 0) / lat.length).toFixed(1) + " ms" : "·";
+  $("csv").disabled = $("clear").disabled = !n;
+  // score timeline: oldest left, newest right; dashed line at the threshold
+  const tl = $("tl"), shown = history.slice(0, 60).reverse();
+  const thr = health && health.model ? health.model.threshold : (history[0] && history[0].r.threshold) || 0.6;
+  tl.innerHTML = n ? `<div class="tline" style="bottom:${thr * 100}%"></div>` + shown.map((h, i) =>
+    `<i class="${h.r.label}${h.r.escalated ? " esc" : ""}" data-i="${history.indexOf(h)}" title="${h.r.score.toFixed(2)}" ` +
+    `style="left:${shown.length === 1 ? 50 : 4 + i / (shown.length - 1) * 92}%;bottom:${Math.min(92, Math.max(4, h.r.score * 100))}%"></i>`).join("")
+    : `<div class="empty">${esc(L.empty)}</div>`;
 }
+
+function reopen(i) {
+  const h = history[+i]; if (!h) return;
+  $("text").value = h.text; last = h.r; lastText = h.text; render(h.r);
+}
+$("hist").addEventListener("click", (e) => { const tr = e.target.closest("tr.hrow"); if (tr) reopen(tr.dataset.i); });
+$("tl").addEventListener("click", (e) => { if (e.target.dataset.i != null) reopen(e.target.dataset.i); });
+$("clear").onclick = () => { history.length = 0; renderHist(); };
+$("csv").onclick = () => {
+  const cell = (v) => { let s = String(v ?? ""); if (/^[=+\-@]/.test(s)) s = "'" + s; return /[",\n;]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const rows = [["text", "label", "score", "escalated", "language", "latency_ms", "model_version"],
+    ...history.map((h) => [h.text, h.r.label, h.r.score.toFixed(4), !!h.r.escalated, h.r.language, h.r.latency_ms, h.r.model_version])];
+  const blob = new Blob(["\ufeff" + rows.map((r) => r.map(cell).join(",")).join("\n")], { type: "text/csv;charset=utf-8" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+  a.download = "gozcu-session-" + new Date().toISOString().slice(0, 19).replace(/[:T]/g, "-") + ".csv"; a.click(); URL.revokeObjectURL(a.href);
+};
+
+// ---- batch: a file of texts goes to /detect/batch in chunks the service accepts (32 items, 64k chars)
+function textsOf(name, raw) {
+  const lines = raw.replace(/^\ufeff/, "").split(/\r?\n/).filter((l) => l.trim());
+  if (/\.jsonl?$/i.test(name)) {
+    try { const j = JSON.parse(raw); if (Array.isArray(j)) return j.map((x) => typeof x === "string" ? x : x.text).filter(Boolean); } catch (e) {}
+    return lines.map((l) => { try { const o = JSON.parse(l); return typeof o === "string" ? o : o.text; } catch (e) { return null; } }).filter(Boolean);
+  }
+  if (/\.csv$/i.test(name)) {
+    const out = []; let cur = "", q = false, field = 0, row = [];
+    for (const ch of raw.replace(/^\ufeff/, "") + "\n") {
+      if (q) { if (ch === '"') q = false; else cur += ch; continue; }
+      if (ch === '"') { q = true; continue; }
+      if (ch === "," || ch === ";") { row.push(cur); cur = ""; field++; continue; }
+      if (ch === "\n") { row.push(cur.replace(/\r$/, "")); if (row[0] && row[0].trim()) out.push(row[0]); row = []; cur = ""; field = 0; continue; }
+      cur += ch;
+    }
+    if (out.length && /^(text|metin|content|body)$/i.test(out[0].trim())) out.shift();
+    return out;
+  }
+  return lines;
+}
+async function batch(file) {
+  const L = T[lang]; $("err").textContent = "";
+  const texts = textsOf(file.name, await file.text()).map((t) => t.slice(0, 8000));
+  if (!texts.length) { $("err").textContent = L.batchEmpty; return; }
+  const chunks = []; let cur = [], size = 0;
+  for (const t of texts) { if (cur.length === 32 || size + t.length > 60000) { chunks.push(cur); cur = []; size = 0; } cur.push(t); size += t.length; }
+  if (cur.length) chunks.push(cur);
+  $("prog").style.display = "block"; let done = 0;
+  for (const c of chunks) {
+    const t0 = performance.now();
+    const r = await fetch("/detect/batch", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ items: c.map((text) => ({ text })) }) });
+    const body = await r.json();
+    if (!r.ok) { $("err").textContent = `${r.status} · ${body.error || ""}`; break; }
+    const each = +((performance.now() - t0) / c.length).toFixed(1);
+    body.results.forEach((res, i) => history.unshift({ text: c[i], r: { latency_ms: each, ...res } }));
+    done += c.length; $("progI").style.width = (done / texts.length * 100) + "%"; renderHist();
+  }
+  $("err").textContent = ""; $("prog").style.display = "none"; $("progI").style.width = "0";
+  if (done) { reopen(0); $("err").style.color = "var(--green)"; $("err").textContent = `${done} ${L.batchDone}`; setTimeout(() => { $("err").style.color = ""; $("err").textContent = ""; }, 4000); }
+}
+$("pick").onclick = () => $("file").click();
+$("file").onchange = (e) => { if (e.target.files[0]) batch(e.target.files[0]); e.target.value = ""; };
+["dragenter", "dragover"].forEach((k) => $("drop").addEventListener(k, (e) => { e.preventDefault(); $("drop").classList.add("on"); }));
+["dragleave", "drop"].forEach((k) => $("drop").addEventListener(k, (e) => { e.preventDefault(); $("drop").classList.remove("on"); }));
+$("drop").addEventListener("drop", (e) => { const f = e.dataTransfer.files[0]; if (f) batch(f); });
 
 async function run() {
   const text = $("text").value; $("err").textContent = "";

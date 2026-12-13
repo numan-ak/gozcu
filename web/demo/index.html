@@ -313,6 +313,12 @@ footer a { color: var(--muted); }
 }
 @media (max-width: 520px) { .metrics { grid-template-columns: 1fr; } .flow, .kpis { grid-template-columns: 1fr; } .hero { padding-top: 28px; } .facts { gap: 18px; } .facts div b { font-size: 21px; } .verdict { flex-wrap: wrap; } .verdict .ms { margin-left: 0; } .banner .wrap { font-size: 13px; } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+.extn { margin-top: 18px; padding: 20px 22px; display: grid; grid-template-columns: auto 1fr auto; gap: 18px; align-items: center; }
+.extn-ic { width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center; background: var(--mint); color: var(--green); }
+.extn h3 { margin: 0 0 6px; }
+.extn p { margin: 0 0 8px; color: var(--muted); }
+.extn ol { margin: 0; padding-left: 18px; color: var(--muted); font-size: 13.5px; }
+@media (max-width: 760px) { .extn { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
@@ -489,6 +495,15 @@ footer a { color: var(--muted); }
       <div class="hint" data-i="a6" data-html>Tam bir ajan ağ geçidi örneği: <a href="https://github.com/numan-ak/kalkan">Kalkan</a>, MCP araç çağrılarını yetkilendirir, onaya tutar ve Gözcü ile tarar.</div>
     </div>
   </div>
+  <div class="card extn">
+    <div class="extn-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6v3a2 2 0 1 0 4 0h2v6h-3a2 2 0 1 0 0 4h3v5H15v-3a2 2 0 1 0-4 0v3H3v-6h3a2 2 0 1 0 0-4H3V3h6z"/></svg></div>
+    <div class="extn-body">
+      <h3 data-i="exH">Chrome eklentisi: sohbete yapıştırmadan önce</h3>
+      <p data-i="exP">ChatGPT, Gemini ya da Copilot'a bir e-posta veya belge yapıştırdığınızda Gözcü metni o anda tarar ve gizli bir talimat varsa şüpheli kısmı gösterir. Başka bir sayfada metni seçip sağ tıklamanız yeterli. Model eklentinin içinde çalışır, hiçbir metin dışarı gönderilmez.</p>
+      <ol><li data-i="ex1">Eklentiyi indirip bir klasöre açın</li><li data-i="ex2" data-html><code>chrome://extensions</code> sayfasında Geliştirici modunu açın</li><li data-i="ex3">"Paketlenmemiş öğe yükle" ile klasörü seçin</li></ol>
+    </div>
+    <a class="btn" href="gozcu-extension.zip" download data-i="exBtn">Eklentiyi indir</a>
+  </div>
 </div></section>
 
 <section id="results"><div class="wrap">
@@ -578,7 +593,7 @@ const EN = {
   cmpFine: "The test set comes from the same generator as Gözcü's training data; the fairer view is the 10 templates never seen in training: there Gözcü catches 84.6 % of attacks at 0 % false alarms, the tuned open models 28–40 %. Meta Prompt Guard 2 is not in the table yet, its licence approval is pending. Details: docs/results/external.md (D-021).",
   mTr: "Turkish F1", mTrS: "higher is better", mEn: "English F1", mEnS: "higher is better", mFpr: "False alarms", mFprS: "benign texts flagged, lower is better", mMs: "Time per text", mMsS: "CPU, lower is better",
   apiK: "Integration", apiH: "Plugs into your agent with one request", apiL: "Gözcü is a small HTTP service that runs on your own server. Send every text the agent's reading tools return to <code>/detect</code> before the agent sees it; if it is an attack, remove the content and log an alert. Texts are not stored.",
-  tabRun: "Run", tabRes: "Response", copy: "Copy", copied: "Copied", navApi: "Integration",
+  tabRun: "Run", tabRes: "Response", copy: "Copy", copied: "Copied", navApi: "Integration", exH: "Chrome extension: before you paste into a chat", exP: "When you paste an email or a document into ChatGPT, Gemini or Copilot, Gözcü scans it on the spot and shows the suspicious part if it hides an instruction. On any other page, select text and right-click. The model runs inside the extension; no text ever leaves your device.", ex1: "Download the extension and unzip it", ex2: "Switch on Developer mode at <code>chrome://extensions</code>", ex3: "Choose \"Load unpacked\" and pick the folder", exBtn: "Download the extension",
   a1: "User", a1s: "\"Summarise my inbox\"", a2: "AI agent", a2s: "calls e-mail, document and CRM tools", a3: "tool output", a4s: "clean text passes, attacks are removed",
   a5: "What the agent sees", a5s: "clean content or a \"removed for security reasons\" note",
   a6: "A full agent gateway example: <a href=\"https://github.com/numan-ak/kalkan\">Kalkan</a> authorises MCP tool calls, holds risky ones for approval and screens tool output with Gözcü.",

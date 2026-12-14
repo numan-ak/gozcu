@@ -13,7 +13,7 @@ A browser extension that checks the text you paste into an AI chat for hidden in
 `service/export_browser.py`) ships inside the extension and runs on your device. The extension makes
 no network request at all; texts are neither sent nor stored. Permissions: `storage` (the on/off
 switch and two counters), `contextMenus` and `activeTab` + `scripting` (to show the card for selected
-text on the page you right-clicked), and the three chat sites for the paste check.
+text on the page you right-clicked), and the three chat sites for the paste check. Full policy: [PRIVACY.md](PRIVACY.md).
 
 **What it is not.** It runs the first stage only (TF-IDF + linear SVM over segments, D-018), not the
 service's MiniLM second stage, so borderline texts are marked as such rather than decided.

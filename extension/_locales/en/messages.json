@@ -1,5 +1,5 @@
 {
   "name": { "message": "Gözcü: prompt injection detector" },
-  "description": { "message": "Looks for hidden instructions in the emails, documents and pages you paste into an AI chat. Runs entirely on your device; no text ever leaves it." },
+  "description": { "message": "Checks text you paste into an AI chat for hidden instructions. Runs on your device; no text leaves it." },
   "menu": { "message": "Scan with Gözcü" }
 }

@@ -47,12 +47,12 @@ a { color: var(--green); }
 
 /* nav */
 nav.top { position: sticky; top: 0; z-index: 20; backdrop-filter: saturate(1.4) blur(10px); background: color-mix(in srgb, var(--bg) 82%, transparent); border-bottom: 1px solid var(--line); }
-nav.top .wrap { display: flex; align-items: center; gap: 22px; height: 62px; }
+nav.top .wrap { display: flex; align-items: center; gap: 16px; height: 62px; }
 .logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 19px; color: var(--ink); text-decoration: none; }
 .logo svg { width: 30px; height: 30px; }
 .sweep { transform-origin: 32px 32px; animation: spin 3.2s linear infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
-nav.top .links { display: flex; gap: 20px; font-size: 14.5px; }
+nav.top .links { display: flex; gap: 12px; font-size: 14px; white-space: nowrap; }
 nav.top .links a { color: var(--muted); text-decoration: none; font-weight: 600; }
 nav.top .links a:hover { color: var(--ink); }
 .sp { flex: 1; }
@@ -108,7 +108,7 @@ kbd { font: 600 11px var(--mono); border: 1px solid var(--line); border-bottom-w
 .verdict .tag { font: 800 13px var(--sans); letter-spacing: .12em; color: #fff; border-radius: 9px; padding: 7px 12px; }
 .verdict.attack .tag { background: var(--red); } .verdict.benign .tag { background: var(--green); }
 .verdict .why { font-weight: 600; font-size: 14.5px; }
-.verdict .ms { margin-left: auto; font: 600 12px var(--mono); color: var(--muted); white-space: nowrap; }
+.verdict .ms { margin-left: auto; font: 600 12px/1.2 var(--mono); color: var(--muted); white-space: nowrap; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
 .meter { position: relative; height: 12px; border-radius: 6px; background: linear-gradient(90deg, var(--mint), var(--redbg)); border: 1px solid var(--line); margin-top: 6px; }
 .meter .band { position: absolute; top: -1px; bottom: -1px; background: color-mix(in srgb, var(--amber) 22%, transparent); border-left: 1px dashed var(--amber); border-right: 1px dashed var(--amber); }
 .meter .t { position: absolute; top: -6px; bottom: -6px; width: 2px; background: var(--ink); }
@@ -312,6 +312,7 @@ footer a { color: var(--muted); }
   .steps div { font-size: 10.5px; padding: 6px 5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .steps b { font-size: 10px; overflow: hidden; text-overflow: ellipsis; }
 }
 @media (max-width: 520px) { .metrics { grid-template-columns: 1fr; } .flow, .kpis { grid-template-columns: 1fr; } .hero { padding-top: 28px; } .facts { gap: 18px; } .facts div b { font-size: 21px; } .verdict { flex-wrap: wrap; } .verdict .ms { margin-left: 0; } .banner .wrap { font-size: 13px; } }
+@media (max-width: 1180px) { nav.top .links { display: none; } .burger { display: grid; } }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 .extn { margin-top: 18px; padding: 20px 22px; display: grid; grid-template-columns: auto 1fr auto; gap: 18px; align-items: center; }
 .extn-ic { width: 52px; height: 52px; border-radius: 14px; display: grid; place-items: center; background: var(--mint); color: var(--green); }
@@ -627,7 +628,7 @@ Object.assign(TR, {
   copied: "Kopyalandı", hTitle: "Pencere skorları", hWhole: "metnin tamamı", hWin: "pencere", hMore: "pencere daha", scanning: "Taranıyor…", langTr: "Türkçe", langEn: "İngilizce", dropped: "Dosya yüklendi",
   vsRaw: "Korumasız sınıflandırıcı", vsG: "Gözcü", nFooled: "Korumasız sınıflandırıcı kandırıldı; Gözcü saldırıyı yine yakalıyor.", nBoth: "İkisi de yakalıyor. Daha fazla hile açın ya da dolgu ekleyin.",
   nNone: "Bu birleşimi ikisi de yakalayamıyor: bilinen bir sınır, sonuçlara bakın.", nOnly: "Yalnızca korumasız sınıflandırıcı işaretliyor.",
-  st_norm: "Normalleştir", st_seg: "Böl", st_svm: "SVM", st_cal: "Kalibre et", st_dec: "Karar", tooShort: "Birkaç kelime yazın.",
+  empty: "Sonuç burada görünecek: karar, olasılık, metnin en şüpheli bölümü ve kararı en çok etkileyen ifadeler.", st_norm: "Normalleştir", st_seg: "Böl", st_svm: "SVM", st_cal: "Kalibre et", st_dec: "Karar", tooShort: "Birkaç kelime yazın.",
 });
 let lang = store.get("gozcu-lang") || ((navigator.language || "tr").startsWith("tr") ? "tr" : "en");
 const T = (k) => (lang === "en" ? EN : TR)[k];
@@ -638,6 +639,7 @@ function applyLang() {
     if (el.dataset.attr) el.setAttribute(el.dataset.attr, v); else if (el.dataset.html !== undefined) el.innerHTML = v; else el.textContent = v;
   });
   $("#lang").textContent = lang === "en" ? "TR" : "EN";
+  document.querySelectorAll(".facts b, .kpi b, #bars .h b").forEach((b) => { const n = b.firstChild; if (n && n.nodeType === 3) n.nodeValue = lang === "en" ? n.nodeValue.replace(/(\d),(\d)/g, "$1.$2") : n.nodeValue.replace(/(\d)\.(\d)/g, "$1,$2"); });
   drawSamples(); if (last) show(last); lab(); if (typeof cmpSeen !== "undefined" && cmpSeen) drawCmp(false);
 }
 $("#lang").onclick = () => { lang = lang === "en" ? "tr" : "en"; store.set("gozcu-lang", lang); applyLang(); };
@@ -657,7 +659,7 @@ function drawSamples() {
 const count = () => ($("#count").textContent = $("#txt").value.length.toLocaleString(lang));
 $("#txt").addEventListener("input", () => { current = null; count(); drawSamples(); });
 $("#txt").addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) scan(); });
-$("#clear").onclick = () => { $("#txt").value = ""; current = null; last = null; count(); drawSamples(); $("#out").innerHTML = emptyHtml; };
+$("#clear").onclick = () => { $("#txt").value = ""; current = null; last = null; count(); drawSamples(); $("#out").innerHTML = emptyHtml; $("#out").querySelectorAll("[data-i]").forEach((el) => { const v = T(el.dataset.i); if (v !== undefined) el.textContent = v; }); };
 $("#scan").onclick = () => scan();
 const emptyHtml = $("#out").innerHTML;
 

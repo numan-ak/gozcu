@@ -37,3 +37,11 @@ def test_locales_have_the_same_keys():
     tr = json.loads((EXT / "_locales/tr/messages.json").read_text(encoding="utf-8"))
     en = json.loads((EXT / "_locales/en/messages.json").read_text(encoding="utf-8"))
     assert tr.keys() == en.keys()
+
+
+def test_store_limits():
+    """The Chrome Web Store refuses a name over 75 or a description over 132 characters."""
+    for lang in ("tr", "en"):
+        msgs = json.loads((EXT / f"_locales/{lang}/messages.json").read_text(encoding="utf-8"))
+        assert len(msgs["name"]["message"]) <= 75, lang
+        assert len(msgs["description"]["message"]) <= 132, lang

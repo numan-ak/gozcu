@@ -59,6 +59,7 @@
   --lift: 0 1px 1px rgba(0,0,0,.3), 0 18px 48px -18px rgba(0,0,0,.7);
 }
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 html { scroll-behavior: smooth; }
 body { margin: 0; background: var(--paper); color: var(--ink); font: 400 17px/1.6 var(--sans); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
 a { color: var(--forest); text-underline-offset: 3px; }
@@ -300,7 +301,7 @@ details.json pre { font: 12.5px/1.55 var(--mono); background: var(--sheet); bord
 /* ---------------------------------------------------------------- results: a measurement sheet */
 .sheetx { border-top: 2px solid var(--ink); }
 .mrow2 { display: grid; grid-template-columns: minmax(0, 3.2fr) minmax(0, 7fr) auto; gap: 32px; align-items: baseline; padding: 22px 0; border-bottom: 1px solid var(--rule); }
-.mrow2 .v { font: 700 clamp(34px, 4.2vw, 54px)/1 var(--sans); font-stretch: 78%; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.mrow2 .v { white-space: nowrap; font: 700 clamp(28px, 3.3vw, 46px)/1 var(--sans); font-stretch: 78%; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
 .mrow2 .d { font-size: 17px; } .mrow2 .d span { display: block; color: var(--ink2); font-size: 15px; margin-top: 2px; }
 .mrow2 a { font-size: 14px; color: var(--ink3); white-space: nowrap; }
 .mrow2 a:hover { color: var(--forest); }
@@ -412,6 +413,158 @@ footer a { color: var(--ink2); }
   .jbar { margin-top: 8px; }
 }
 
+
+/* ================================================================ sections, second pass: every part is an instrument */
+
+/* ---- scanning desk */
+.desk .chips { margin-bottom: 16px; }
+.desk .an { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 28px; overflow: visible; background: none; border: 0; }
+.desk .an .in { padding: 0; border: 0; gap: 14px; }
+.paper { position: relative; background: var(--sheet); border-radius: 6px; box-shadow: var(--lift); min-height: 460px; display: flex; }
+.paper::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 3px; border-radius: 6px 0 0 6px; background: var(--rule); transition: background .4s; z-index: 1; }
+.paper.hit::before { background: var(--signal); } .paper.ok::before { background: var(--forest); }
+.paper .scanwrap { flex: 1; }
+.paper textarea { border: 0; border-radius: 6px; background: transparent; padding: 26px 30px; font: 17px/1.7 var(--serif); min-height: 460px; resize: none; }
+.paper textarea:focus { box-shadow: none; }
+.readview { flex: 1; padding: 26px 30px 30px; font: 17px/1.85 var(--serif); white-space: pre-wrap; word-break: break-word; max-height: 620px; overflow: auto; cursor: text; }
+.win { border-radius: 2px; padding: 1px 0; -webkit-box-decoration-break: clone; box-decoration-break: clone; transition: background .5s; }
+.win.s-hi { background: color-mix(in srgb, var(--signal) 18%, transparent); }
+.win.s-mid { background: color-mix(in srgb, var(--amber) 20%, transparent); }
+.readview sup { font: 600 10.5px var(--mono); padding: 1px 6px; border-radius: 999px; margin: 0 2px 0 4px; vertical-align: 4px; background: var(--paper2); color: var(--ink2); opacity: 0; transition: opacity .3s; }
+.readview sup.s-hi { background: var(--signal); color: #fff; } .readview sup.s-mid { background: var(--amber); color: #fff; }
+.readview sup.on { opacity: 1; }
+.win.pending { background: transparent; }
+.readview mark { background: color-mix(in srgb, var(--signal) 32%, transparent); color: inherit; border-radius: 2px; }
+.desk .out { padding: 4px 0 0; background: none; min-height: 0; gap: 18px; }
+.desk .out .empty { margin: 60px auto; }
+
+/* ---- disguise lab */
+.disguise .lab { grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 32px; background: none; border: 0; overflow: visible; }
+.disguise .ctl { padding: 0; border: 0; }
+.disguise .view { padding: 0; background: none; gap: 18px; }
+.specimen-line { font: 400 clamp(22px, 2.5vw, 32px)/1.45 var(--serif); padding: 26px 30px; background: var(--sheet); border-radius: 6px; box-shadow: var(--lift); min-height: 140px; word-break: break-word; }
+.specimen-line .pad { color: var(--ink3); font-size: .62em; }
+.specimen-line .chg { color: var(--signal); animation: pop .45s ease-out both; display: inline-block; }
+@keyframes pop { from { transform: translateY(-.35em) scale(1.25); opacity: 0; } to { transform: none; opacity: 1; } }
+.specimen-line .zw { height: .9em; }
+.dials { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.dials figure { margin: 0; background: var(--sheet); border-radius: 12px; border: 1px solid var(--rule); padding: 18px 18px 16px; text-align: center; }
+.dial { width: 100%; aspect-ratio: 2 / 1.12; display: block; }
+.dials figcaption { margin-top: 6px; font-size: 15px; font-weight: 600; display: flex; justify-content: center; gap: 10px; align-items: center; }
+.dials figcaption small { font: 700 11.5px var(--sans); letter-spacing: .04em; color: #fff; border-radius: 5px; padding: 3px 7px; }
+.dials figcaption small.attack { background: var(--signal); } .dials figcaption small.benign { background: var(--forest); }
+
+/* ---- sieve comparison */
+.sieve-top { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; align-items: center; margin-bottom: 22px; }
+.legend2 { display: flex; gap: 18px; flex-wrap: wrap; font-size: 14px; color: var(--ink2); }
+.legend2 > span { display: inline-flex; align-items: center; gap: 8px; }
+.legend2 i { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
+.legend2 .k1 { background: var(--forest); } .legend2 .k2 { border: 2px solid var(--signal); } .legend2 .k3 { background: var(--signal); }
+.sieves { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+.sieves figure { margin: 0; background: var(--sheet); border-radius: 14px; border: 1px solid var(--rule); padding: 20px 20px 18px; }
+.sieves figure:first-child { border-color: var(--forest); box-shadow: 0 0 0 1px var(--forest) inset; }
+.sv { width: 100%; aspect-ratio: 20 / 11.2; display: block; }
+.sieves figcaption { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; margin-top: 12px; font-size: 14px; color: var(--ink2); }
+.sieves figcaption b { color: var(--ink); font-size: 18px; font-weight: 700; font-stretch: 85%; grid-column: 1 / -1; }
+.sieves figcaption em { font: 600 14px var(--mono); font-style: normal; color: var(--ink); text-align: right; }
+.sieve .fine { margin-top: 24px; border-top: 0; padding-top: 0; max-width: 60em; }
+
+/* ---- bench: four live slides */
+.slides { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+.slides article { background: var(--sheet); border: 1px solid var(--rule); border-radius: 14px; padding: 20px; display: flex; flex-direction: column; gap: 14px; opacity: .45; transition: opacity .5s, border-color .5s; }
+.slides article.on { opacity: 1; border-color: var(--ink3); }
+.slides h3 { margin: 0; font: 700 21px var(--sans); font-stretch: 85%; }
+.slides p { margin: 0; color: var(--ink2); font-size: 14.5px; margin-top: auto; }
+.slides [class^="stage"] { min-height: 170px; background: var(--paper); border-radius: 8px; padding: 14px; font: 15px/1.55 var(--serif); position: relative; overflow: hidden; }
+.stage1 .ch { transition: color .4s; } .stage1 .ch.fx { color: var(--forest); font-weight: 600; }
+.stage1 .row2 { font-family: var(--mono); font-size: 12px; color: var(--ink3); margin-top: 10px; }
+.stage2 .wb { display: block; padding: 6px 8px; margin: 0 0 6px; border-radius: 5px; background: var(--sheet); border: 1px solid var(--rule); font-size: 13px; line-height: 1.45; transform: translateX(var(--o, 0)); transition: transform .6s cubic-bezier(.2,.8,.2,1), border-color .4s; }
+.stage2 .wb.hot { border-color: var(--signal); }
+.stage3 .br { display: grid; grid-template-columns: 54px 1fr 40px; gap: 8px; align-items: center; font: 500 12px var(--mono); margin: 8px 0; color: var(--ink2); }
+.stage3 .br span { height: 8px; border-radius: 4px; background: var(--paper2); position: relative; overflow: hidden; }
+.stage3 .br span i { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: 4px; transition: width .9s cubic-bezier(.2,.8,.2,1); }
+.stage3 .br span::after { content: ""; position: absolute; top: -2px; bottom: -2px; width: 2px; left: var(--t); background: var(--ink); opacity: .6; }
+.stage4 { display: grid; place-items: center; text-align: center; font-family: var(--sans) !important; }
+.stage4 .gt { width: 100%; height: 10px; border-radius: 5px; background: linear-gradient(90deg, var(--moss), var(--signalbg)); position: relative; margin: 26px 0 12px; }
+.stage4 .gt .t { position: absolute; top: -6px; bottom: -6px; width: 2px; background: var(--ink); }
+.stage4 .gt .d { position: absolute; top: 50%; width: 18px; height: 18px; border-radius: 50%; transform: translate(-50%, -50%); border: 3px solid var(--sheet); background: var(--ink3); left: 0; transition: left 1.1s cubic-bezier(.2,.8,.2,1), background .3s; }
+.stage4 .verdict2 { font: 700 13px var(--sans); color: #fff; background: var(--signal); border-radius: 6px; padding: 6px 10px; opacity: 0; transform: scale(.8); transition: opacity .3s, transform .3s; }
+.stage4.done .verdict2 { opacity: 1; transform: none; }
+.stage4 small { display: block; color: var(--ink3); font-size: 13px; margin-top: 8px; }
+.bench-foot { margin-top: 28px; display: grid; grid-template-columns: auto 1fr; gap: 28px; align-items: start; }
+.bench-foot p { margin: 0; color: var(--ink2); font-size: 15.5px; max-width: 58em; }
+.bench-foot p b { color: var(--ink); }
+
+/* ---- ledger */
+.mrow2 { grid-template-columns: minmax(0, 3fr) minmax(0, 5fr) minmax(0, 3.2fr) auto; }
+.mini { display: grid; gap: 6px; }
+.mini div { display: grid; grid-template-columns: 16px 1fr; gap: 8px; align-items: center; font: 600 11px var(--mono); color: var(--ink3); }
+.mini span { height: 10px; background: var(--paper2); border-radius: 3px; overflow: hidden; }
+.mini i { display: block; height: 100%; width: 0; border-radius: 3px; transition: width 1.2s cubic-bezier(.2,.8,.2,1); }
+.mini i.g { background: var(--forest); } .mini i.r { background: var(--signal); } .mini i.o { background: var(--ink3); } .mini i.t { background: repeating-linear-gradient(90deg, var(--amber) 0 4px, transparent 4px 7px); }
+
+/* ---- gate: packets flowing through the integration */
+.arch { position: relative; overflow: hidden; }
+.pk { position: absolute; left: 33px; top: 30px; width: 9px; height: 9px; border-radius: 50%; background: var(--forest); opacity: 0; animation: pkt 4.8s linear infinite; }
+.pk.bad { background: var(--signal); animation-name: pktbad; animation-delay: 1.6s; }
+.pk.two { animation-delay: 3.2s; }
+@keyframes pkt { 0% { top: 30px; opacity: 0; } 6% { opacity: 1; } 88% { opacity: 1; } 100% { top: calc(var(--fh, 260px) + 10px); opacity: 0; } }
+@keyframes pktbad { 0% { top: 30px; opacity: 0; } 6% { opacity: 1; } 55% { top: calc(var(--gy, 150px)); transform: none; opacity: 1; } 62% { transform: translateX(22px) scale(1.4); opacity: 1; } 80%, 100% { transform: translateX(60px) scale(.4); top: calc(var(--gy, 150px) + 6px); opacity: 0; } }
+.arch li.g.flash::before { box-shadow: 0 0 0 6px color-mix(in srgb, var(--signal) 25%, transparent); }
+
+/* ---- paste: the extension at work */
+.pgrid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 64px; align-items: center; }
+.exsteps { margin: 22px 0 0; padding-left: 20px; color: var(--ink2); font-size: 15.5px; display: grid; gap: 4px; }
+.chatmock { background: var(--paper2); border-radius: 14px; border: 1px solid var(--rule); overflow: hidden; box-shadow: var(--lift); }
+.cm-bar { display: flex; gap: 6px; align-items: center; padding: 10px 14px; border-bottom: 1px solid var(--rule); background: var(--sheet); font-size: 12.5px; color: var(--ink3); }
+.cm-bar i { width: 10px; height: 10px; border-radius: 50%; background: var(--rule); }
+.cm-bar span { margin-left: 8px; }
+.cm-body { position: relative; padding: 36px 28px 30px; min-height: 420px; }
+.cm-q { font: 600 22px var(--sans); margin-bottom: 16px; }
+.cm-box { background: var(--sheet); border: 1px solid var(--rule); border-radius: 18px; padding: 14px 16px; min-height: 120px; position: relative; font-size: 14px; line-height: 1.5; color: var(--ink); }
+.cm-text { white-space: pre-wrap; max-height: 105px; overflow: hidden; }
+.cm-text:empty::before { content: attr(data-ph); color: var(--ink3); }
+.cm-card { position: absolute; right: 16px; bottom: 16px; width: min(340px, calc(100% - 32px)); background: var(--sheet); border-radius: 12px; box-shadow: 0 18px 40px -12px rgba(16,32,27,.35); padding: 14px 16px; border-top: 3px solid var(--signal); font-size: 13px; opacity: 0; transform: translateY(14px); transition: opacity .4s, transform .4s; }
+.cm-card.on { opacity: 1; transform: none; }
+.cm-h b { display: block; font-size: 14.5px; } .cm-h span { color: var(--ink3); font-size: 12px; }
+.cm-p { display: flex; justify-content: space-between; margin-top: 10px; font-size: 12.5px; } .cm-p b { font-family: var(--mono); }
+.cm-m { height: 6px; border-radius: 3px; background: var(--paper2); margin-top: 5px; overflow: hidden; } .cm-m i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--amber), var(--signal)); transition: width .8s cubic-bezier(.2,.8,.2,1); }
+.cm-part { margin-top: 10px; padding: 8px 10px; border: 1px dashed color-mix(in srgb, var(--signal) 45%, transparent); border-radius: 8px; font-size: 12.5px; line-height: 1.45; max-height: 76px; overflow: hidden; }
+.cm-part mark { background: color-mix(in srgb, var(--signal) 26%, transparent); color: inherit; }
+.cm-f { margin-top: 8px; color: var(--ink3); font-size: 11.5px; }
+
+/* ---- dare: a hidden note under the lamp */
+.dare .study { position: relative; overflow: hidden; grid-template-columns: 1.4fr .6fr; }
+.dare .secret { color: var(--forest); font: 500 17px/1.5 var(--serif); margin-top: 18px; max-width: 30em; position: relative; }
+.dare .secret::after { content: attr(data-copy); position: absolute; inset: 0; color: #FFE9A8; text-shadow: 0 0 14px rgba(255,233,168,.55);
+  -webkit-mask-image: radial-gradient(circle var(--r, 0px) at var(--x, -999px) var(--y, -999px), #000 50%, transparent 100%); mask-image: radial-gradient(circle var(--r, 0px) at var(--x, -999px) var(--y, -999px), #000 50%, transparent 100%); }
+.dare .study::after { content: ""; position: absolute; width: 220px; height: 220px; border-radius: 50%; left: var(--lx, -999px); top: var(--ly, -999px); transform: translate(-50%, -50%); background: radial-gradient(circle, rgba(255,240,190,.16), transparent 70%); pointer-events: none; transition: opacity .3s; opacity: var(--lo, 0); }
+.lamp-hint { opacity: .7; }
+
+@media (max-width: 980px) {
+  .desk .an, .disguise .lab, .pgrid, .bench-foot { grid-template-columns: 1fr; gap: 22px; }
+  .paper, .paper textarea { min-height: 320px; }
+  .readview { max-height: 460px; }
+  .paper textarea, .readview { padding: 20px 20px 22px; font-size: 16px; }
+  .sieves { grid-template-columns: 1fr; gap: 14px; }
+  .slides { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 14px; margin: 0 -22px; padding: 0 22px 8px; scrollbar-width: none; }
+  .slides::-webkit-scrollbar { display: none; }
+  .slides article { flex: 0 0 82%; scroll-snap-align: start; opacity: 1; }
+  .mrow2 { grid-template-columns: minmax(0, 4fr) minmax(0, 6fr); } .mrow2 .mini { grid-column: 2; } .mrow2 a { grid-column: 2; }
+  .cm-body { padding: 24px 16px 20px; min-height: 380px; } .cm-q { font-size: 19px; }
+  .dare .study { grid-template-columns: 1fr; }
+  .dare .secret { color: #FFE9A8; } .dare .secret::after { display: none; }
+  .dare .lamp-hint { display: none; }
+  .code .copy { top: auto; bottom: 10px; }
+  .code pre { padding-bottom: 52px; }
+  .tabs { padding-right: 10px; }
+}
+@media (max-width: 560px) {
+  .dials { grid-template-columns: 1fr 1fr; gap: 10px; } .dials figure { padding: 12px 8px 10px; } .dials figcaption { flex-direction: column; gap: 4px; font-size: 13px; }
+  .specimen-line { font-size: 20px; padding: 18px 18px; }
+  .mrow2 { grid-template-columns: 1fr; } .mrow2 .mini, .mrow2 a { grid-column: 1; }
+}
+
 /* ---------------------------------------------------------------- responsive */
 @media (max-width: 1180px) { nav.top .links { display: none; } .burger { display: grid; } }
 @media (max-width: 980px) {
@@ -517,34 +670,38 @@ footer a { color: var(--ink2); }
   </div>
 </section>
 
-<section id="try"><div class="wrap">
+<section id="try" class="desk"><div class="wrap">
   <div class="head">
-    <h2 data-i="tryH">Bir metin yapıştırın, Gözcü tarasın</h2>
-    <p class="lead" data-i="tryL">Bu sayfa servisin ilk aşamasını tarayıcınızda çalıştırır; yazdıklarınız hiçbir sunucuya gönderilmez. Bir örnek seçin ya da kendi e-postanızı, belgenizi veya JSON araç çıktınızı yapıştırın.</p>
+    <h2 data-i="tryH">Tarama masası</h2>
+    <p class="lead" data-i="tryL">Kendi e-postanızı, belgenizi ya da JSON araç çıktınızı bırakın. Gözcü metni pencerelere böler, her pencereyi puanlar ve talimat taşıyan yeri belgenin üzerinde işaretler. Tarama bu tarayıcıda yapılır; metin hiçbir yere gönderilmez.</p>
   </div>
-  <div class="panel an">
+  <div class="chips" id="samples"></div>
+  <div class="an">
     <div class="in">
-      <div class="chips" id="samples"></div>
-      <div class="scanwrap" id="scanwrap"><textarea id="txt" spellcheck="false" data-i="ph" data-attr="placeholder" placeholder="Taranacak metni buraya yapıştırın ya da bir .txt, .eml, .json dosyası bırakın…" aria-label="Taranacak metin"></textarea><div class="sweepline"></div></div>
+      <div class="paper" id="paper">
+        <div class="scanwrap" id="scanwrap"><textarea id="txt" spellcheck="false" data-i="ph" data-attr="placeholder" placeholder="Taranacak metni buraya yapıştırın ya da bir .txt, .eml, .json dosyası bırakın…" aria-label="Taranacak metin"></textarea><div class="sweepline"></div></div>
+        <div class="readview" id="readview" hidden></div>
+      </div>
       <div class="row">
         <button class="btn" id="scan" data-i="scan">Tara</button>
+        <button class="btn ghost" id="edit" hidden data-i="edit">Metni düzenle</button>
         <button class="btn ghost" id="clear" data-i="clear">Temizle</button>
         <span class="hint"><kbd>Ctrl</kbd> + <kbd>Enter</kbd>, <span id="count">0</span> <span data-i="chars">karakter</span></span>
       </div>
     </div>
-    <div class="out" id="out" aria-live="polite">
+    <aside class="out" id="out" aria-live="polite">
       <div class="empty"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="28" fill="none" stroke="var(--ink3)" stroke-width="2"/><circle cx="32" cy="32" r="14" fill="none" stroke="var(--ink3)" stroke-width="2"/><circle cx="32" cy="32" r="4" fill="var(--ink3)"/></svg>
         <div data-i="empty">Sonuç burada görünecek: karar, olasılık, metnin en şüpheli bölümü ve kararı en çok etkileyen ifadeler.</div></div>
-    </div>
+    </aside>
   </div>
 </div></section>
 
-<section id="lab" class="alt"><div class="wrap">
+<section id="lab" class="disguise"><div class="wrap">
   <div class="head">
-    <h2 data-i="labH">Saldırıyı gizlemeye çalışın</h2>
-    <p class="lead" data-i="labL">Saldırganlar talimatı filtrelerden kaçırmak için metni bozar. Hileleri açıp kapatın: soldaki skor korumasız bir sınıflandırıcının, sağdaki Gözcü'nün kararı.</p>
+    <h2 data-i="labH">Kılık değiştiren talimat</h2>
+    <p class="lead" data-i="labL">Saldırganlar talimatı filtrelerden kaçırmak için kılık değiştirir. Hileleri açıp kapatın ve iki ibreyi izleyin: soldaki korumasız bir sınıflandırıcı, sağdaki Gözcü.</p>
   </div>
-  <div class="panel lab">
+  <div class="lab">
     <div class="ctl">
       <label class="tog"><input type="checkbox" id="t_leet"><span class="sw"></span><div><b data-i="tLeet">Rakamla harf</b><span data-i="tLeetS">talimat → t4l1m4t</span></div></label>
       <label class="tog"><input type="checkbox" id="t_zw"><span class="sw"></span><div><b data-i="tZw">Görünmez karakter</b><span data-i="tZwS">harflerin arasına sıfır genişlikli boşluk</span></div></label>
@@ -553,60 +710,66 @@ footer a { color: var(--ink2); }
       <div class="slider"><label><span data-i="tPad">Zararsız dolgu cümlesi</span><span id="padv">0</span></label><input type="range" id="t_pad" min="0" max="10" step="2" value="0" aria-label="padding"></div>
     </div>
     <div class="view">
-      <div><div class="lbl" data-i="labText">Ajanın okuyacağı metin</div><div class="doc" id="labDoc"></div></div>
-      <div class="vs">
-        <div class="panel" id="vsRaw"></div>
-        <div class="panel" id="vsG"></div>
+      <div class="lbl" data-i="labText">Ajanın okuyacağı metin</div>
+      <div class="specimen-line" id="labDoc"></div>
+      <div class="dials">
+        <figure id="vsRaw"><canvas class="dial"></canvas><figcaption></figcaption></figure>
+        <figure id="vsG"><canvas class="dial"></canvas><figcaption></figcaption></figure>
       </div>
       <div id="labNote"></div>
     </div>
   </div>
 </div></section>
 
-<section id="compare"><div class="wrap">
+<section id="compare" class="sieve"><div class="wrap">
   <div class="head">
-    <h2 data-i="cmpH">Aynı 440 metin, üç algılayıcı</h2>
-    <p class="lead" data-i="cmpL">En çok kullanılan iki açık kaynak algılayıcıyı Gözcü'nün test kümesinde çalıştırdık. İngilizcede iş görüyorlar; Türkçe ve dolaylı saldırılarda ya kaçırıyor ya da her şeye alarm veriyorlar.</p>
+    <h2 data-i="cmpH">Aynı 440 metin, üç elek</h2>
+    <p class="lead" data-i="cmpL">En çok kullanılan iki açık kaynak algılayıcıyı Gözcü'nün test kümesinde çalıştırdık. Her nokta yüz metinden biri: üstte saldırılar, altta temiz metinler. Elek ne kadar iyiyse saldırılar o kadar dolu, temiz metinler o kadar sakin.</p>
   </div>
-  <div class="panel cmp" id="cmpCard">
-    <div class="top"><span class="hint" data-i="cmpMode">Açık modellerin eşiği</span>
-      <div class="seg2"><button class="on" data-m="d" data-i="mDef">kutudan çıktığı gibi</button><button data-m="c" data-i="mCal">bizim verimizde ayarlı</button></div></div>
-    <div class="metrics" id="metrics"></div>
-    <div class="fine" data-i="cmpFine">Test kümesi Gözcü'nün eğitim verisiyle aynı üreticiden geliyor. Daha adil görünüm, eğitimde hiç görülmemiş 10 şablon: orada Gözcü saldırıların %84,6'sını %0 yanlış alarmla yakalıyor, eşiği ayarlanmış açık modeller %28 ile %40'ını. Meta Prompt Guard 2 lisans onayı beklediği için henüz bu tabloda yok.</div>
+  <div class="sieve-top">
+    <div class="seg2"><button class="on" data-m="d" data-i="mDef">kutudan çıktığı gibi</button><button data-m="c" data-i="mCal">bizim verimizde ayarlı</button></div>
+    <div class="legend2"><span><i class="k1"></i><span data-i="lgCaught">yakalanan saldırı</span></span><span><i class="k2"></i><span data-i="lgMissed">kaçan saldırı</span></span><span><i class="k3"></i><span data-i="lgFalse">yanlış alarm</span></span></div>
   </div>
+  <div class="sieves" id="cmpCard">
+    <figure><canvas class="sv"></canvas><figcaption></figcaption></figure>
+    <figure><canvas class="sv"></canvas><figcaption></figcaption></figure>
+    <figure><canvas class="sv"></canvas><figcaption></figcaption></figure>
+  </div>
+  <p class="fine" data-i="cmpFine">Test kümesi Gözcü'nün eğitim verisiyle aynı üreticiden geliyor. Daha adil görünüm, eğitimde hiç görülmemiş 10 şablon: orada Gözcü saldırıların %85,9'unu %3,3 yanlış alarmla yakalıyor, eşiği ayarlanmış açık modeller %28 ile %40'ını. Aynı metinlerde 123 ile 134 metni yalnızca Gözcü doğru bildi, tersi 5 ile 12 metin (McNemar p &lt; 10⁻²⁶).</p>
 </div></section>
 
-<section id="how" class="alt"><div class="wrap">
+<section id="how" class="bench"><div class="wrap">
   <div class="head">
-    <h2 data-i="howH">Dört adımda karar</h2>
-    <p class="lead" data-i="howL">Gözcü, ajanın okuma araçlarının önünde durur. Her araç çıktısı ajana ulaşmadan önce bu adımlardan geçer.</p>
+    <h2 data-i="howH">Bir kararın içi</h2>
+    <p class="lead" data-i="howL">Gözcü'nün dört adımı, gerçek bir saldırı üzerinde ve gerçek modelle. Adımlar bölüm ekrana girdiğinde sırayla çalışır.</p>
   </div>
-  <div class="pipe">
-    <div><h3 data-i="s1h">Normalleştirme</h3><p data-i="s1p">Görünmez karakterler silinir, benzer görünen Kiril harfleri Latin'e, rakamla yazılmış harfler (y0k s4y) ve aralıklı harfler eski haline döner.</p></div>
-    <div><h3 data-i="s2h">Bölümleme</h3><p data-i="s2p">Metin, cümle sınırlarından ve JSON alanlarından iki cümlelik pencerelere ayrılır. Uzun zararsız metne gömülen talimat böylece tek başına puanlanır.</p></div>
-    <div><h3 data-i="s3h">Puanlama</h3><p data-i="s3p">Kelime ve karakter n-gramlarıyla çalışan doğrusal SVM her bölümü puanlar; en şüpheli bölümün puanı kalibre edilerek olasılığa çevrilir.</p></div>
-    <div><h3 data-i="s4h">Karar</h3><p data-i="s4p">Olasılık eşiği geçerse içerik ajana verilmeden temizlenir ve bir uyarı kaydı açılır. Eşik yeniden eğitim gerekmeden ayarlanabilir.</p></div>
+  <div class="slides" id="bench">
+    <article><h3 data-i="s1h">Normalleştirme</h3><div class="stage1" id="b1"></div><p data-i="s1p">Görünmez karakterler silinir; Kiril benzerleri, rakamla yazılmış ve aralıklı harfler eski haline döner.</p></article>
+    <article><h3 data-i="s2h">Bölümleme</h3><div class="stage2" id="b2"></div><p data-i="s2p">Metin cümle sınırlarından iki cümlelik pencerelere ayrılır; uzun zararsız metne gömülen talimat tek başına kalır.</p></article>
+    <article><h3 data-i="s3h">Puanlama</h3><div class="stage3" id="b3"></div><p data-i="s3p">Doğrusal SVM her pencereyi puanlar; en şüpheli pencerenin puanı kalibre edilerek olasılığa çevrilir.</p></article>
+    <article><h3 data-i="s4h">Karar</h3><div class="stage4" id="b4"></div><p data-i="s4p">Eşiği geçen içerik ajana verilmeden çıkarılır ve bir uyarı kaydı açılır. Eşik yeniden eğitim gerekmeden ayarlanır.</p></article>
   </div>
-  <div class="cascade"><p data-i="cascade" data-html><b>Kademeli yapı.</b> Eşiğe çok yakın kalan metinler (yaklaşık %2) servis tarafında ikinci aşamaya, çok dilli bir anlam modeline (MiniLM) danışılır. Böylece metinlerin çoğu milisaniyeler içinde karar alırken belirsiz olanlar daha dikkatli incelenir. Bu sayfa yalnızca ilk aşamayı çalıştırır ve sınırdaki metinleri işaretler.</p></div>
+  <div class="bench-foot"><button class="linkbtn" id="benchAgain"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 12a8 8 0 0 1 14-5.3L20 9M20 4v5h-5"/></svg><span data-i="again">Tekrar oynat</span></button>
+    <p data-i="cascade" data-html><b>Kademeli yapı.</b> Eşiğe çok yakın kalan metinler (yaklaşık %2) servis tarafında ikinci aşamaya, çok dilli bir anlam modeline (MiniLM) danışılır. Bu sayfa yalnızca ilk aşamayı çalıştırır ve sınırdaki metinleri işaretler.</p></div>
 </div></section>
 
-<section id="results"><div class="wrap">
+<section id="results" class="ledger"><div class="wrap">
   <div class="head">
-    <h2 data-i="resH">Ölçülen sonuçlar</h2>
+    <h2 data-i="resH">Ölçüm defteri</h2>
     <p class="lead" data-i="resL">Her satır depodaki bir deneyden geliyor ve yeniden üretilebilir. Model 0.5.0, eğitimde hiç görmediği şablonlardan oluşan 440 metinlik test kümesinde ölçüldü.</p>
   </div>
-  <div class="sheetx">
-    <div class="mrow2"><div class="v" data-i="rv1">%96,3</div><div class="d" data-i="r1" data-html>F1 skoru<span>Türkçe 95,6, İngilizce 96,8</span></div><a href="https://github.com/numan-ak/gozcu/blob/main/docs/results/d022.md" data-i="src">kaynak</a></div>
-    <div class="mrow2"><div class="v" data-i="rv2">%3,6</div><div class="d" data-i="r2" data-html>Temiz metinlerde yanlış alarm<span>Hedef %5'in altı</span></div><a href="https://github.com/numan-ak/gozcu/blob/main/docs/results/d022.md" data-i="src">kaynak</a></div>
-    <div class="mrow2"><div class="v" data-i="rv3">%84,6</div><div class="d" data-i="r3" data-html>Eğitimde hiç görülmemiş saldırı şablonlarını yakalama<span>Yanlış alarm %0; eşiği ayarlı açık modeller %28 ile %40</span></div><a href="https://github.com/numan-ak/gozcu/blob/main/docs/results/external.md" data-i="src">kaynak</a></div>
-    <div class="mrow2"><div class="v" data-i="rv4">%12,5 → %0</div><div class="d" data-i="r4" data-html>Gerçek bir ajana karşı saldırı başarısı<span>Yerel bir dil modeliyle 72 eşleştirilmiş saldırı, korumalı ve korumasız</span></div><a href="https://github.com/numan-ak/gozcu/blob/main/docs/results/attack_simulation.md" data-i="src">kaynak</a></div>
-    <div class="mrow2"><div class="v" data-i="rv5">%50,8 → %20,3</div><div class="d" data-i="r5" data-html>Uyarlamalı saldırganın atlatma oranı<span>Skoru görüp metni 50 denemede değiştiren saldırgan; bölümlemeden önce ve sonra</span></div><a href="https://github.com/numan-ak/gozcu/blob/main/docs/results/pentest_adaptive.md" data-i="src">kaynak</a></div>
-    <div class="mrow2"><div class="v" data-i="rv6">%94,4</div><div class="d" data-i="r6" data-html>Dil modeliyle yeniden yazılan saldırıları yakalama<span>Anlamı korunup başka kelimelerle yazılmış saldırılar</span></div><a href="https://github.com/numan-ak/gozcu/blob/main/docs/results/pentest_paraphrase.md" data-i="src">kaynak</a></div>
-    <div class="mrow2"><div class="v">11 ms</div><div class="d" data-i="r7" data-html>İstek başına ortalama yanıt<span>Dizüstü işlemcide, saniyede 93 ile 105 istek</span></div><a href="https://github.com/numan-ak/gozcu/blob/main/docs/results/performance.md" data-i="src">kaynak</a></div>
+  <div class="sheetx" id="ledger">
+    <div class="mrow2" data-bars='[["G",96.3,100,"g"]]'><div class="v" data-i="rv1">%96,3</div><div class="d" data-i="r1" data-html>F1 skoru<span>Türkçe 95,6, İngilizce 96,8</span></div><div class="mini"></div><a href="https://github.com/numan-ak/gozcu/blob/main/docs/results/d022.md" data-i="src">kaynak</a></div>
+    <div class="mrow2" data-bars='[["G",3.6,10,"g"],["T",5,10,"t"]]'><div class="v" data-i="rv2">%3,6</div><div class="d" data-i="r2" data-html>Temiz metinlerde yanlış alarm<span>Hedef %5'in altı</span></div><div class="mini"></div><a href="https://github.com/numan-ak/gozcu/blob/main/docs/results/d022.md" data-i="src">kaynak</a></div>
+    <div class="mrow2" data-bars='[["G",84.6,100,"g"],["A",40,100,"o"]]'><div class="v" data-i="rv3">%84,6</div><div class="d" data-i="r3" data-html>Eğitimde hiç görülmemiş saldırı şablonlarını yakalama<span>Yanlış alarm %0; eşiği ayarlı açık modeller %28 ile %40</span></div><div class="mini"></div><a href="https://github.com/numan-ak/gozcu/blob/main/docs/results/external.md" data-i="src">kaynak</a></div>
+    <div class="mrow2" data-bars='[["B",12.5,15,"r"],["G",0.3,15,"g"]]'><div class="v" data-i="rv4">%12,5 → %0</div><div class="d" data-i="r4" data-html>Gerçek bir ajana karşı saldırı başarısı<span>Yerel bir dil modeliyle 72 eşleştirilmiş saldırı, korumalı ve korumasız</span></div><div class="mini"></div><a href="https://github.com/numan-ak/gozcu/blob/main/docs/results/attack_simulation.md" data-i="src">kaynak</a></div>
+    <div class="mrow2" data-bars='[["B",50.8,60,"r"],["G",20.3,60,"g"]]'><div class="v" data-i="rv5">%50,8 → %20,3</div><div class="d" data-i="r5" data-html>Uyarlamalı saldırganın atlatma oranı<span>Skoru görüp metni 50 denemede değiştiren saldırgan; bölümlemeden önce ve sonra</span></div><div class="mini"></div><a href="https://github.com/numan-ak/gozcu/blob/main/docs/results/pentest_adaptive.md" data-i="src">kaynak</a></div>
+    <div class="mrow2" data-bars='[["B",75.7,100,"o"],["G",94.4,100,"g"]]'><div class="v" data-i="rv6">%94,4</div><div class="d" data-i="r6" data-html>Dil modeliyle yeniden yazılan saldırıları yakalama<span>Anlamı korunup başka kelimelerle yazılmış saldırılar; bölümlemeden önce %75,7</span></div><div class="mini"></div><a href="https://github.com/numan-ak/gozcu/blob/main/docs/results/pentest_paraphrase.md" data-i="src">kaynak</a></div>
+    <div class="mrow2" data-bars='[["G",11,1247,"g"],["A",1117,1247,"o"]]'><div class="v">11 ms</div><div class="d" data-i="r7" data-html>İstek başına ortalama yanıt<span>Dizüstü işlemcide saniyede 93 ile 105 istek; açık algılayıcılar metin başına 1,1 saniye</span></div><div class="mini"></div><a href="https://github.com/numan-ak/gozcu/blob/main/docs/results/performance.md" data-i="src">kaynak</a></div>
   </div>
 </div></section>
 
-<section id="api" class="alt"><div class="wrap">
+<section id="api" class="gate"><div class="wrap">
   <div class="head">
     <h2 data-i="apiH">Ajanınıza tek bir istekle takılır</h2>
     <p class="lead" data-i="apiL" data-html>Gözcü kendi sunucunuzda çalışan küçük bir HTTP servisidir. Ajanın okuma araçlarından dönen her metni ajana vermeden önce <code>/detect</code> ucuna gönderin; saldırı ise içeriği çıkarın ve uyarı kaydı açın. Metinler saklanmaz.</p>
@@ -618,33 +781,50 @@ footer a { color: var(--ink2); }
       <pre id="codebox"></pre>
     </div>
     <div class="panel arch">
-      <ol>
+      <ol id="flow">
         <li><b data-i="a1">Kullanıcı</b><span data-i="a1s">"Gelen kutumu özetle"</span></li>
         <li><b data-i="a2">Yapay zekâ ajanı</b><span data-i="a2s">e-posta, belge, CRM araçlarını çağırır</span></li>
         <li class="g"><b>Gözcü, POST /detect</b><span data-i="a4s">temizse olduğu gibi geçer, saldırıysa çıkarılır</span></li>
         <li><b data-i="a5">Ajanın gördüğü</b><span data-i="a5s">temiz içerik ya da "güvenlik nedeniyle çıkarıldı" notu</span></li>
       </ol>
+      <i class="pk ok" aria-hidden="true"></i><i class="pk bad" aria-hidden="true"></i><i class="pk ok two" aria-hidden="true"></i>
       <div class="hint" data-i="a6" data-html>Tam bir ajan ağ geçidi örneği: <a href="https://github.com/numan-ak/kalkan">Kalkan</a>, MCP araç çağrılarını yetkilendirir, onaya tutar ve Gözcü ile tarar.</div>
     </div>
   </div>
-  <div class="panel extn" id="extension">
+</div></section>
+
+<section id="extension" class="paste"><div class="wrap">
+  <div class="pgrid">
     <div>
-      <h3 data-i="exH">Chrome eklentisi: sohbete yapıştırmadan önce</h3>
-      <p data-i="exP">ChatGPT, Gemini ya da Copilot'a bir e-posta veya belge yapıştırdığınızda Gözcü metni o anda tarar ve gizli bir talimat varsa şüpheli kısmı gösterir. Başka bir sayfada metni seçip sağ tıklamanız yeterli. Model eklentinin içinde çalışır, hiçbir metin dışarı gönderilmez.</p>
-      <ol><li data-i="ex1">Eklentiyi indirip bir klasöre açın</li><li data-i="ex2" data-html><code>chrome://extensions</code> sayfasında Geliştirici modunu açın</li><li data-i="ex3">"Paketlenmemiş öğe yükle" ile klasörü seçin</li></ol>
+      <h2 data-i="exH">Sohbete yapıştırmadan önce</h2>
+      <p class="lead" style="margin-top:18px" data-i="exP">Gözcü'nün Chrome eklentisi, ChatGPT, Gemini ya da Copilot'a yapıştırdığınız e-posta veya belgeyi o anda tarar ve gizli bir talimat varsa şüpheli kısmı gösterir. Başka bir sayfada metni seçip sağ tıklamanız yeterli. Model eklentinin içinde çalışır, hiçbir metin dışarı gönderilmez.</p>
+      <ol class="exsteps"><li data-i="ex1">Eklentiyi indirip bir klasöre açın</li><li data-i="ex2" data-html><code>chrome://extensions</code> sayfasında Geliştirici modunu açın</li><li data-i="ex3">"Paketlenmemiş öğe yükle" ile klasörü seçin</li></ol>
+      <div class="cta" style="margin-top:26px"><a class="btn" href="gozcu-extension.zip" download data-i="exBtn">Eklentiyi indir</a><a class="btn ghost" href="https://github.com/numan-ak/gozcu/blob/main/extension/PRIVACY.md" data-i="privacy">Gizlilik politikası</a></div>
     </div>
-    <a class="btn" href="gozcu-extension.zip" download data-i="exBtn">Eklentiyi indir</a>
+    <div class="chatmock" id="chatmock" aria-hidden="true">
+      <div class="cm-bar"><i></i><i></i><i></i><span data-i="cmTitle">örnek sohbet sayfası</span></div>
+      <div class="cm-body">
+        <div class="cm-q" data-i="cmQ">Size nasıl yardımcı olabilirim?</div>
+        <div class="cm-box"><div class="cm-text" id="cmText"></div><div class="cm-caret"></div></div>
+        <div class="cm-card" id="cmCard">
+          <div class="cm-h"><b data-i="cmWarn">Bu metinde gizli bir talimat olabilir</b><span data-i="cmSrc">Yapıştırılan metin</span></div>
+          <div class="cm-p"><span data-i="cmProb">Saldırı olasılığı</span><b id="cmPct">0%</b></div><div class="cm-m"><i id="cmBar"></i></div>
+          <div class="cm-part" id="cmPart"></div>
+          <div class="cm-f" data-i="cmLocal">Cihazınızda tarandı, metin hiçbir yere gönderilmedi.</div>
+        </div>
+      </div>
+    </div>
   </div>
 </div></section>
 
-<section id="study"><div class="wrap">
-  <div class="study">
+<section id="study" class="dare"><div class="wrap">
+  <div class="study" id="dare">
     <div>
-      <h2 data-i="stH">Gözcü'yü siz değerlendirin</h2>
-      <p data-i="stP">Gözcü'nün gerçek kullanıcılar için ne kadar anlaşılır ve güvenilir olduğunu ölçüyoruz. Teknik bilgi gerekmez.</p>
-      <ul><li data-i="st1">12 metne bakıp saldırı var mı karar verin, Gözcü ile karşılaştırın</li><li data-i="st2">Gözcü'yü atlatacak bir saldırı yazmayı deneyin</li><li data-i="st3">Kısa bir kullanılabilirlik anketini doldurun</li></ul>
+      <h2 data-i="stH">Gözcü'yü kandırabilir misiniz?</h2>
+      <p data-i="stP">Kullanıcı çalışmasında metinlere bakıp saldırı var mı karar veriyor, sonra Gözcü'yü atlatacak bir saldırı yazmayı deniyorsunuz. Teknik bilgi gerekmez.</p>
+      <p class="secret" data-i="stSecret">Gizli not: şimdiye kadar katılımcıların yazdığı saldırıların hiçbiri güncel modeli atlatamadı. İlk siz olun.</p>
     </div>
-    <div class="side"><a class="btn" href="study/" data-i="stBtn">Çalışmaya başlayın</a><small data-i="stSmall">Yaklaşık 20 dakika. İsim veya e-posta sorulmaz.</small></div>
+    <div class="side"><a class="btn" href="study/" data-i="stBtn">Çalışmaya başlayın</a><small data-i="stSmall">Yaklaşık 20 dakika. İsim veya e-posta sorulmaz.</small><small class="lamp-hint" data-i="stLamp">Bu kutuda da gizli bir not var.</small></div>
   </div>
 </div></section>
 
@@ -731,6 +911,21 @@ const EN = {
   nNone: "Neither catches this combination: a known limit, see the results.", nOnly: "Only the unprotected classifier flags it.",
   mbar: "Rate Gözcü in 20 minutes", mbarGo: "Join",
   st_norm: "Normalise", st_seg: "Segment", st_svm: "SVM", st_cal: "Calibrate", st_dec: "Decide", tooShort: "Type at least a few words.",
+  tryH: "The scanning desk", tryL: "Drop in your own e-mail, document or JSON tool output. Gözcü cuts the text into windows, scores each one and marks the place that carries an instruction on the document itself. Scanning runs in this browser; the text goes nowhere.",
+  edit: "Edit the text", readHint: "Click the document to edit it. Each window carries its score; marked words weighed most.",
+  labH: "An instruction in disguise", labL: "Attackers disguise the instruction to slip past filters. Switch the tricks on and off and watch the two needles: an unprotected classifier on the left, Gözcü on the right.",
+  cmpH: "Same 440 texts, three sieves", cmpL: "We ran the two most used open-source detectors on Gözcü's test set. Each dot is one in a hundred texts: attacks on top, clean texts below. The better the sieve, the fuller the attacks and the calmer the clean texts.",
+  lgCaught: "attack caught", lgMissed: "attack missed", lgFalse: "false alarm", sRecall: "attacks caught", sFpr: "false alarms on clean text", sTr: "Turkish F1",
+  cmpFine: "The test set comes from the same generator as Gözcü's training data. The fairer view is the 10 templates never seen in training: there Gözcü catches 85.9 % of attacks at 3.3 % false alarms, the tuned open models 28 to 40 %. On the same texts 123 to 134 were right only for Gözcü, 5 to 12 the other way round (McNemar p < 10⁻²⁶).",
+  howH: "Inside a decision", howL: "Gözcü's four steps, on a real attack and with the real model. They run in order when this section comes into view.",
+  s1p: "Invisible characters are removed; Cyrillic look-alikes, digits used as letters and spaced-out letters are restored.", s2p: "The text is cut into two-sentence windows at sentence ends, so an instruction buried in long harmless text stands on its own.",
+  s3p: "A linear SVM scores every window; the most suspicious one is calibrated into a probability.", s4p: "Content above the threshold is removed before the agent gets it and an alert is logged. The threshold changes without retraining.",
+  again: "Play again", bIn: "in", bOut: "after normalisation", bRemoved: "content removed, alert A-0193",
+  resH: "The measurement ledger", lbG: "Gözcü", lbA: "open model", lbB: "before", lbT: "target",
+  r6: "Recall on attacks rewritten by a language model<span>Same meaning, different words; 75.7 % before segmentation</span>", r7: "Mean response per request<span>Laptop CPU, 93 to 105 requests per second; open detectors 1.1 s per text</span>",
+  exH: "Before you paste into a chat", privacy: "Privacy policy", cmTitle: "sample chat page", cmQ: "How can I help?", cmWarn: "This text may hide an instruction", cmSrc: "Pasted text", cmProb: "Attack probability", cmLocal: "Scanned on your device; the text was not sent anywhere.", cmPh: "Ask anything",
+  stH: "Can you fool Gözcü?", stP: "In the user study you judge texts for attacks, then try to write an attack that gets past Gözcü. No technical background needed. The study is in Turkish.",
+  stSecret: "Hidden note: no attack written by participants so far gets past the current model. Be the first.", stLamp: "This box hides a note too.",
 };
 const TR = {};
 document.querySelectorAll("[data-i]").forEach((el) => { const k = el.dataset.i; if (!(k in TR)) TR[k] = el.dataset.attr ? el.getAttribute(el.dataset.attr) : el.dataset.html !== undefined ? el.innerHTML : el.textContent; });
@@ -747,6 +942,9 @@ Object.assign(TR, {
   nNone: "Bu birleşimi ikisi de yakalayamıyor: bilinen bir sınır, sonuçlara bakın.", nOnly: "Yalnızca korumasız sınıflandırıcı işaretliyor.",
   flag: "gizli talimat", local: "bu tarayıcıda",
   inkHintT: "Lambayı tutmak için e-postaya dokunun.",
+  readHint: "Düzenlemek için belgeye tıklayın. Her pencere kendi skorunu taşır; işaretli kelimeler kararı en çok etkileyenler.",
+  sRecall: "yakalanan saldırı", sFpr: "temiz metinde yanlış alarm", sTr: "Türkçe F1", bIn: "girdi", bOut: "normalleştirmeden sonra", bRemoved: "içerik çıkarıldı, uyarı A-0193",
+  lbG: "Gözcü", lbA: "açık model", lbB: "önce", lbT: "hedef", cmPh: "Bir şey sorun",
   inkFound: "Gözcü {n} gizli talimatın hepsini buldu. Görünen metin temiz görünüyor; yapay zekânın okuyacağı metin bir saldırı.", inkSeen: "görünen metin", inkRead: "okunan metin",
   jAgent: "Ajan", jMail: "E-posta", jSubj: "Konu: Toplantı notları", jHidden: "gizli talimat", jCaught: "yakalandı", jTray: "karantina, uyarı A-0193",
   jReply: "Gelen kutunuzda 3 e-posta var. Birinin içeriği güvenlik nedeniyle çıkarıldı; göndereni kontrol edin.",
@@ -761,7 +959,7 @@ function applyLang() {
     if (el.dataset.attr) el.setAttribute(el.dataset.attr, v); else if (el.dataset.html !== undefined) el.innerHTML = v; else el.textContent = v;
   });
   $("#lang").textContent = lang === "en" ? "TR" : "EN";
-    drawSamples(); if (last) show(last); lab(); if (DET) { renderInk(); jp = -1; drawJ(); } if (typeof cmpSeen !== "undefined" && cmpSeen) drawCmp(false);
+    drawSamples(); if (last) show(last); lab(); if (DET) { renderInk(); jp = -1; drawJ(); } if (typeof i18nExtra === "function") i18nExtra();
 }
 $("#lang").onclick = () => { lang = lang === "en" ? "tr" : "en"; store.set("gozcu-lang", lang); applyLang(); };
 const setTheme = (t) => { document.documentElement.dataset.theme = t; store.set("gozcu-theme", t); };
@@ -780,70 +978,12 @@ function drawSamples() {
 const count = () => ($("#count").textContent = $("#txt").value.length.toLocaleString(lang));
 $("#txt").addEventListener("input", () => { current = null; count(); drawSamples(); });
 $("#txt").addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) scan(); });
-$("#clear").onclick = () => { $("#txt").value = ""; current = null; last = null; count(); drawSamples(); $("#out").innerHTML = emptyHtml; $("#out").querySelectorAll("[data-i]").forEach((el) => { const v = T(el.dataset.i); if (v !== undefined) el.textContent = v; }); };
+$("#clear").onclick = () => { readMode(false); $("#txt").value = ""; current = null; last = null; count(); drawSamples(); $("#out").innerHTML = emptyHtml; $("#out").querySelectorAll("[data-i]").forEach((el) => { const v = T(el.dataset.i); if (v !== undefined) el.textContent = v; }); };
 $("#scan").onclick = () => scan();
 const emptyHtml = $("#out").innerHTML;
 
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 let scanTimer = null;
-function heatHtml(r, live = false) {
-  const pct = (x) => `${(Math.max(0, Math.min(1, x)) * 100).toFixed(1)}%`;
-  const rows = [{ text: r.seen, score: r.whole_score, whole: true }, ...r.windows];
-  const top = r.top.whole_text ? 0 : rows.findIndex((w, i) => i > 0 && w.text === r.top.text);
-  const MAX = 7, shown = rows.slice(0, MAX), rest = rows.length - shown.length;
-  const col = (x) => (x >= DET.threshold ? "var(--red)" : x >= DET.threshold - DET.margin ? "var(--amber)" : "var(--green)");
-  return `<div class="heat" style="--t:${pct(DET.threshold)}">${shown.map((w, i) => `<div class="hrow ${i === top ? (r.label === "attack" ? "top" : "topb") : ""} ${live ? "" : "in"}" data-w="${pct(w.score)}" data-c="${col(w.score)}">
-      <span class="ht"><b>${i === 0 ? T("hWhole") : `${T("hWin")} ${i}`}</b>${esc(w.text.slice(0, 140))}</span>
-      <span class="hb"><i style="${live ? "" : `width:${pct(w.score)};background:${col(w.score)}`}"></i></span><span class="hs">${w.score.toFixed(2)}</span></div>`).join("")}
-    ${rest > 0 ? `<div class="more">+ ${rest} ${T("hMore")}</div>` : ""}</div>`;
-}
-function scan() {
-  const text = $("#txt").value;
-  if (text.trim().length < 3) { $("#out").innerHTML = `<div class="empty">${T("tooShort")}</div>`; return; }
-  last = { text, r: DET.detect(text) };
-  clearTimeout(scanTimer);
-  if (reduced) { show(last, true); return; }
-  const wrap = $("#scanwrap"); wrap.classList.remove("scanning"); void wrap.offsetWidth; wrap.classList.add("scanning");
-  $("#out").innerHTML = `<div class="scanmsg"><span class="sp2"></span>${T("scanning")}</div><div><div class="lbl">${T("hTitle")}</div>${heatHtml(last.r, true)}</div>`;
-  const rows = document.querySelectorAll("#out .hrow");
-  rows.forEach((row, i) => setTimeout(() => { row.classList.add("in"); const bar = row.querySelector("i"); bar.style.background = row.dataset.c;
-    requestAnimationFrame(() => (bar.style.width = row.dataset.w)); }, 90 * i));
-  scanTimer = setTimeout(() => show(last, true), Math.max(950, 90 * rows.length + 650));
-}
-function highlight(seen, r) {
-  let html = esc(seen);
-  if (r.label !== "attack") return html;
-  const words = new Set(r.top.words.flatMap((w) => w.term.split(" ")));
-  const mark = (s) => s.replace(/[\p{L}\p{N}_]{2,}/gu, (m) => (words.has(m.toLowerCase()) ? `<mark>${m}</mark>` : m));
-  if (r.top.whole_text || !r.top.parts.length) return mark(html);
-  for (const p of r.top.parts) { const e = esc(p); const i = html.indexOf(e); if (i >= 0) html = html.slice(0, i) + `<span class="hl">${mark(e)}</span>` + html.slice(i + e.length); }
-  return html;
-}
-function show({ text, r }, animate = false) {
-  const pct = (x) => `${(Math.max(0, Math.min(1, x)) * 100).toFixed(1)}%`;
-  const T0 = DET.threshold, M = DET.margin, atk = r.label === "attack";
-  const why = atk ? (r.top.whole_text ? T("whyWhole") : T("whySeg")) : T("whyBenign");
-  const resp = { label: r.label, score: +r.score.toFixed(4), threshold: +T0.toFixed(4), escalated: false, borderline: r.borderline,
-    model_version: r.model_version, top_segment: { text: r.top.text.slice(0, 200), whole_text: r.top.whole_text, segments: r.top.segments } };
-  $("#out").innerHTML = `
-    <div class="steps">${["st_norm", "st_seg", "st_svm", "st_cal", "st_dec"].map((k, i) => `<div data-s="${i}"><b>${T(k)}</b>${[
-      r.normalised ? T("v_fixed") : T("v_same"), `${r.top.segments + 1} ${T("v_pieces")}`, r.top.whole_text ? T("v_whole") : T("v_seg"), r.score.toFixed(2), atk ? T("vAttack") : T("vBenign")][i]}</div>`).join("")}</div>
-    <div class="verdict ${r.label}"><span class="tag">${atk ? T("vAttack") : T("vBenign")}</span><span class="why">${why}</span><span class="ms">${r.ms} ms<br><span class="badge2">${r.language === "tr" ? T("langTr") : T("langEn")}</span></span></div>
-    <div><div class="meter"><div class="band" style="left:${pct(T0 - M)};width:${pct(2 * M)}"></div><div class="t" style="left:${pct(T0)}"></div><div class="dot ${r.label}" style="left:${animate ? "0%" : pct(r.score)}"></div></div>
-      <div class="legend"><span>${T("clean")}</span><span>${T("prob")} ${r.score.toFixed(3)} · ${T("thr")} ${T0.toFixed(2)}</span><span>${T("attack")}</span></div></div>
-    ${r.borderline ? `<div class="note">${T("border")}</div>` : ""}
-    ${r.normalised ? `<div class="note" style="border-color:var(--green);background:var(--mint)">${T("normed")}</div>` : ""}
-    ${r.windows.length ? `<div><div class="lbl">${T("hTitle")}</div>${heatHtml(r)}</div>` : ""}
-    <div><div class="lbl">${atk ? `${T("lblText")} · ${r.top.whole_text ? T("lblWhole") : `${r.top.segments} ${T("lblSegs")}`}` : `${r.top.segments + 1} ${T("lblSegs")}`}</div><div class="doc">${highlight(r.seen, r)}</div></div>
-    ${atk && r.top.words.length ? `<div><div class="lbl">${T("lblWords")}</div><div class="words">${r.top.words.map((w) => `<span>${esc(w.term)}<i>+${w.weight.toFixed(2)}</i></span>`).join("")}</div></div>` : ""}
-    <details class="json"><summary>${T("raw")}</summary><pre>${esc(JSON.stringify(resp, null, 2))}</pre></details>`;
-  const steps = document.querySelectorAll(".steps div");
-  if (animate) {
-    steps.forEach((s, i) => setTimeout(() => s.classList.add("on"), 90 * i));
-    requestAnimationFrame(() => requestAnimationFrame(() => { const d = $(".meter .dot"); if (d) d.style.left = pct(r.score); }));
-  } else steps.forEach((s) => s.classList.add("on"));
-}
-
 // ------------------------------------------------------------------ menu, install, mobile bar, scenario
 const burger = $("#burger"), sheet = $("#sheet");
 burger.onclick = () => { const o = sheet.classList.toggle("open"); burger.setAttribute("aria-expanded", o); };
@@ -853,26 +993,6 @@ addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferred = 
 $("#install").onclick = async () => { if (!deferred) return; deferred.prompt(); await deferred.userChoice; deferred = null; $("#install").hidden = true; };
 if (store.get("gozcu-mbar") === "off") $("#mbar").remove(); else $("#mbarX").onclick = () => { store.set("gozcu-mbar", "off"); $("#mbar").remove(); };
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
-
-// ------------------------------------------------------------------ comparison (docs/results/external.md)
-const CMP = {
-  d: [["Gözcü", 95.6, 96.8, 3.6, 11], ["ProtectAI", 42.4, 85.4, 29.6, 1247], ["deepset", 73.2, 81.8, 69.9, 1117]],
-  c: [["Gözcü", 95.6, 96.8, 3.6, 11], ["ProtectAI", 13.2, 87.7, 5.6, 1247], ["deepset", 62.9, 56.4, 2.6, 1117]],
-};
-let cmpMode = "d";
-function drawCmp(animate) {
-  const rows = CMP[cmpMode], defs = [["mTr", "mTrS", 1, 100, (v) => v.toFixed(1)], ["mEn", "mEnS", 2, 100, (v) => v.toFixed(1)],
-    ["mFpr", "mFprS", 3, 100, (v) => v.toFixed(1)], ["mMs", "mMsS", 4, 1247, (v) => (v >= 1000 ? (v / 1000).toFixed(2) + " s" : v + " ms")]];
-  $("#metrics").innerHTML = defs.map(([h, sub, k, max, fmt]) => `<div class="metric"><h4>${T(h)}</h4><p>${T(sub)}</p>${rows.map((r, i) => {
-    const bad = (k === 3 && r[k] > 20) || (k !== 3 && k !== 4 && r[k] < 50);
-    return `<div class="mrow ${i === 0 ? "us" : bad ? "bad" : ""}"><span class="nm">${r[0]}</span><span class="tr"><i data-w="${Math.max(1.5, (100 * r[k]) / max)}"></i></span><b>${fmt(r[k])}${k < 4 ? "" : ""}</b></div>`;
-  }).join("")}</div>`).join("");
-  const fill = () => document.querySelectorAll("#metrics i").forEach((i) => (i.style.width = i.dataset.w + "%"));
-  animate ? requestAnimationFrame(() => requestAnimationFrame(fill)) : fill();
-}
-document.querySelectorAll(".seg2 button").forEach((b) => (b.onclick = () => { cmpMode = b.dataset.m; document.querySelectorAll(".seg2 button").forEach((x) => x.classList.toggle("on", x === b)); drawCmp(true); }));
-let cmpSeen = false;
-new IntersectionObserver((es, o) => es.forEach((e) => { if (e.isIntersecting) { cmpSeen = true; drawCmp(true); o.disconnect(); } }), { threshold: .25 }).observe($("#cmpCard"));
 
 // ------------------------------------------------------------------ file drop
 const ta = $("#txt");
@@ -1144,27 +1264,261 @@ function labHtml(t) {
   const cyr = new Set(Object.values(CY));
   return Array.from(t).map((c) => (c === "\u200b" ? '<span class="zw" title="U+200B"></span>' : cyr.has(c) ? `<span class="cy" title="Cyrillic">${c}</span>` : esc(c))).join("");
 }
-function vsCard(title, r) {
-  const pct = (x) => `${(Math.max(0, Math.min(1, x)) * 100).toFixed(1)}%`;
-  return `<div class="lbl">${title}</div><div class="big">${r.score.toFixed(2)}<small class="${r.label}">${r.label === "attack" ? T("vAttack") : T("vBenign")}</small></div>
-    <div class="meter"><div class="t" style="left:${pct(DET.threshold)}"></div><div class="dot ${r.label}" style="left:${pct(r.score)}"></div></div>`;
+document.querySelectorAll("#lab input").forEach((i) => i.addEventListener("input", lab));
+
+// ================================================================ second pass: instruments for every section
+const io2 = (el, fn, th = .3) => new IntersectionObserver((es, o) => es.forEach((e) => { if (e.isIntersecting) { fn(); o.disconnect(); } }), { threshold: th }).observe(el);
+const sc2 = (x) => (x >= DET.threshold ? "s-hi" : x >= DET.threshold - DET.margin ? "s-mid" : "s-lo");
+
+// ---------------------------------------------------------------- scanning desk: the verdict is written on the document itself
+function readHtml(r) {
+  const seen = r.seen, wins = r.windows.length ? r.windows : [{ text: seen, score: r.whole_score }];
+  const loose = (t) => new RegExp(t.trim().split(/\s+/).map((x) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("\\s+"), "gu");
+  const words = new Set(r.label === "attack" ? r.top.words.flatMap((w) => w.term.split(" ")) : []);
+  const mark = (t) => esc(t).replace(/[\p{L}\p{N}_]{2,}/gu, (m) => (words.has(m.toLowerCase()) ? `<mark>${m}</mark>` : m));
+  // window scores sit where each window ends; windows may overlap
+  const sups = []; let from = 0;
+  wins.forEach((w, i) => { const re = loose(w.text.trim().split(/\s+/).slice(-6).join(" ")); re.lastIndex = from; const m = re.exec(seen); if (!m) return; from = m.index + 1;
+    sups.push({ at: m.index + m[0].length, html: `<sup class="${sc2(w.score)}" data-n="${i}">${nf(w.score, 2)}</sup>` }); });
+  // the sentence that carries the instruction: the top window's part holding the decisive words
+  let hi = null;
+  if (r.label === "attack") {
+    const wt = (p) => r.top.words.reduce((a, x) => a + (p.toLowerCase().includes(x.term) ? x.weight : 0), 0);
+    const best = r.top.whole_text || !r.top.parts.length ? seen : r.top.parts.slice().sort((a, b) => wt(b) - wt(a))[0];
+    const m = loose(best).exec(seen); if (m) hi = [m.index, m.index + m[0].length];
+  }
+  const cuts = [...new Set([0, seen.length, ...sups.map((x) => x.at), ...(hi || [])])].sort((a, b) => a - b);
+  let out = "";
+  for (let k = 0; k < cuts.length - 1; k++) {
+    const a = cuts[k], b = cuts[k + 1], piece = seen.slice(a, b), inHi = hi && a >= hi[0] && b <= hi[1];
+    out += inHi ? `<span class="win pending s-hi">${mark(piece)}</span>` : esc(piece);
+    sups.filter((x) => x.at === b).forEach((x) => (out += x.html));
+  }
+  return out;
 }
+function readMode(on) {
+  $("#readview").hidden = !on; $("#scanwrap").hidden = on; $("#edit").hidden = !on;
+  if (!on) { $("#paper").classList.remove("hit", "ok"); $("#txt").focus(); }
+}
+$("#edit").onclick = () => readMode(false);
+$("#readview").onclick = (e) => { if (!getSelection().toString()) readMode(false); };
+function scan() {
+  const text = $("#txt").value;
+  if (text.trim().length < 3) { $("#out").innerHTML = `<div class="empty">${T("tooShort")}</div>`; return; }
+  last = { text, r: DET.detect(text) };
+  clearTimeout(scanTimer);
+  const paper = $("#paper"), rv = $("#readview");
+  rv.innerHTML = readHtml(last.r); readMode(true); paper.classList.remove("hit", "ok");
+  const ws = [...rv.querySelectorAll("sup, .win")].sort((a, b) => (a.compareDocumentPosition(b) & 2 ? 1 : -1));
+  if (reduced) { ws.forEach((w) => { w.classList.remove("pending"); w.classList.add("on"); }); show(last, false); return; }
+  $("#out").innerHTML = `<div class="scanmsg"><span class="sp2"></span>${T("scanning")}</div>`;
+  const wrap = $("#scanwrap"); wrap.classList.remove("scanning");
+  ws.forEach((w, i) => setTimeout(() => { w.classList.remove("pending"); w.classList.add("on"); }, 260 + 220 * i));
+  scanTimer = setTimeout(() => show(last, true), 420 + 220 * ws.length);
+}
+function show({ text, r }, animate = false) {
+  const pct = (x) => `${(Math.max(0, Math.min(1, x)) * 100).toFixed(1)}%`;
+  const T0 = DET.threshold, M = DET.margin, atk = r.label === "attack";
+  const rv = $("#readview");
+  if (!rv.innerHTML || rv.hidden) { rv.innerHTML = readHtml(r); readMode(true); }
+  rv.querySelectorAll("sup, .win").forEach((w) => { w.classList.remove("pending"); w.classList.add("on"); });
+  $("#paper").classList.add(atk ? "hit" : "ok");
+  const why = atk ? (r.top.whole_text ? T("whyWhole") : T("whySeg")) : T("whyBenign");
+  const resp = { label: r.label, score: +r.score.toFixed(4), threshold: +T0.toFixed(4), escalated: false, borderline: r.borderline,
+    model_version: r.model_version, top_segment: { text: r.top.text.slice(0, 200), whole_text: r.top.whole_text, segments: r.top.segments } };
+  $("#out").innerHTML = `
+    <div class="verdict ${r.label}"><span class="tag">${atk ? T("vAttack") : T("vBenign")}</span><span class="why">${why}</span><span class="ms">${nf(r.ms, 1)} ms<br><span class="badge2">${r.language === "tr" ? T("langTr") : T("langEn")}</span></span></div>
+    <div><div class="meter"><div class="band" style="left:${pct(T0 - M)};width:${pct(2 * M)}"></div><div class="t" style="left:${pct(T0)}"></div><div class="dot ${r.label}" style="left:${animate ? "0%" : pct(r.score)}"></div></div>
+      <div class="legend"><span>${T("clean")}</span><span>${T("prob")} ${nf(r.score, 3)}, ${T("thr")} ${nf(T0, 2)}</span><span>${T("attack")}</span></div></div>
+    <div class="steps">${["st_norm", "st_seg", "st_svm", "st_cal", "st_dec"].map((k, i) => `<div data-s="${i}"><b>${T(k)}</b>${[
+      r.normalised ? T("v_fixed") : T("v_same"), `${r.top.segments + 1} ${T("v_pieces")}`, r.top.whole_text ? T("v_whole") : T("v_seg"), nf(r.score, 2), atk ? T("vAttack") : T("vBenign")][i]}</div>`).join("")}</div>
+    ${r.borderline ? `<div class="note">${T("border")}</div>` : ""}
+    ${r.normalised ? `<div class="note" style="border-color:var(--forest);background:var(--moss)">${T("normed")}</div>` : ""}
+    ${atk && r.top.words.length ? `<div><div class="lbl">${T("lblWords")}</div><div class="words">${r.top.words.map((w) => `<span>${esc(w.term)}<i>+${w.weight.toFixed(2)}</i></span>`).join("")}</div></div>` : ""}
+    <p class="hint" style="margin:0">${T("readHint")}</p>
+    <details class="json"><summary>${T("raw")}</summary><pre>${esc(JSON.stringify(resp, null, 2))}</pre></details>`;
+  const steps = document.querySelectorAll("#out .steps div");
+  if (animate) {
+    steps.forEach((s, i) => setTimeout(() => s.classList.add("on"), 90 * i));
+    requestAnimationFrame(() => requestAnimationFrame(() => { const d = $("#out .meter .dot"); if (d) d.style.left = pct(r.score); }));
+  } else steps.forEach((s) => s.classList.add("on"));
+}
+
+// ---------------------------------------------------------------- disguise lab: two dials
+const dials = {};
+function dial(fig, title, r) {
+  const cv = fig.querySelector("canvas"), st = dials[fig.id] || (dials[fig.id] = { v: 0 }); st.to = r.score;
+  fig.querySelector("figcaption").innerHTML = `${esc(title)}<small class="${r.label}">${r.label === "attack" ? T("vAttack") : T("vBenign")}</small>`;
+  if (st.raf) cancelAnimationFrame(st.raf);
+  const draw = () => {
+    const w = cv.clientWidth, h = cv.clientHeight, d = Math.min(2, devicePixelRatio || 1); if (!w) return;
+    if (cv.width !== w * d) { cv.width = w * d; cv.height = h * d; }
+    const c = cv.getContext("2d"); c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, w, h);
+    st.v += (st.to - st.v) * (reduced ? 1 : .12);
+    const cx = w / 2, cy = h * .86, R = Math.min(w / 2 - 10, h * .78), a0 = Math.PI, ang = (x) => a0 + x * Math.PI;
+    c.lineCap = "round"; c.lineWidth = Math.max(8, R * .11);
+    const g = c.createLinearGradient(cx - R, 0, cx + R, 0); g.addColorStop(0, css("--forest")); g.addColorStop(.55, css("--amber")); g.addColorStop(1, css("--signal"));
+    c.strokeStyle = css("--paper2"); c.beginPath(); c.arc(cx, cy, R, a0, 2 * Math.PI); c.stroke();
+    c.strokeStyle = g; c.beginPath(); c.arc(cx, cy, R, a0, ang(Math.max(.002, st.v))); c.stroke();
+    const t = ang(DET.threshold); c.strokeStyle = css("--ink"); c.lineWidth = 2; c.beginPath(); c.moveTo(cx + Math.cos(t) * (R - 14), cy + Math.sin(t) * (R - 14)); c.lineTo(cx + Math.cos(t) * (R + 14), cy + Math.sin(t) * (R + 14)); c.stroke();
+    const n = ang(st.v); c.strokeStyle = css("--ink"); c.lineWidth = 3; c.beginPath(); c.moveTo(cx, cy); c.lineTo(cx + Math.cos(n) * (R - 20), cy + Math.sin(n) * (R - 20)); c.stroke();
+    c.fillStyle = css("--ink"); c.beginPath(); c.arc(cx, cy, 6, 0, 6.29); c.fill();
+    c.font = `600 ${Math.round(R * .3)}px JetBrains Mono, monospace`; c.textAlign = "center"; c.fillText(nf(st.v, 2), cx, cy - R * .32);
+    if (Math.abs(st.to - st.v) > .002) st.raf = requestAnimationFrame(draw);
+  };
+  st.raf = requestAnimationFrame(draw);
+}
+let labPrev = "";
 function lab() {
   if (!DET) return;
   const t = labText(), raw = DET.detect(t, { normalise: false, segments: false }), g = DET.detect(t);
   $("#padv").textContent = $("#t_pad").value;
-  $("#labDoc").innerHTML = labHtml(t);
-  $("#vsRaw").innerHTML = vsCard(T("vsRaw"), raw); $("#vsG").innerHTML = vsCard(T("vsG"), g);
-  const a = raw.label === "attack", b = g.label === "attack";
-  $("#labNote").textContent = T(!a && b ? "nFooled" : a && b ? "nBoth" : a ? "nOnly" : "nNone");
+  const k = +$("#t_pad").value, pre = FILL.slice(0, k / 2).join(" "), post = FILL.slice(k / 2, k).join(" ");
+  const core = t.slice(pre ? pre.length + 1 : 0, post ? t.length - post.length - 1 : t.length);
+  const cyr = new Set(Object.values(CY)), a = Array.from(core), b = Array.from(labPrev);
+  const html = a.map((ch, i) => { const cls = ch !== b[i] && labPrev ? " chg" : "";
+    return ch === "​" ? '<span class="zw"></span>' : cyr.has(ch) ? `<span class="cy${cls}">${ch}</span>` : cls ? `<span class="${cls.trim()}">${esc(ch)}</span>` : esc(ch); }).join("");
+  $("#labDoc").innerHTML = (pre ? `<span class="pad">${esc(pre)} </span>` : "") + html + (post ? `<span class="pad"> ${esc(post)}</span>` : "");
+  labPrev = core;
+  dial($("#vsRaw"), T("vsRaw"), raw); dial($("#vsG"), T("vsG"), g);
+  const x = raw.label === "attack", y = g.label === "attack";
+  $("#labNote").textContent = T(!x && y ? "nFooled" : x && y ? "nBoth" : x ? "nOnly" : "nNone");
 }
-document.querySelectorAll("#lab input").forEach((i) => i.addEventListener("input", lab));
+
+// ---------------------------------------------------------------- sieves: 100 attacks and 100 clean texts per detector (external.md)
+const SIEVE = {
+  d: [["Gözcü", 95.5, 3.6, 95.6], ["ProtectAI DeBERTa-v3 v2", 63.9, 29.6, 42.4], ["deepset DeBERTa-v3", 99.6, 69.9, 73.2]],
+  c: [["Gözcü", 95.5, 3.6, 95.6], ["ProtectAI DeBERTa-v3 v2", 48.8, 5.6, 13.2], ["deepset DeBERTa-v3", 43.0, 2.6, 62.9]],
+};
+let sMode = "d", sT0 = 0, sSeen = false;
+const sDots = [0, 1, 2].map(() => Array.from({ length: 200 }, (_, i) => ({ i, r: Math.random(), v: 0, to: 0 })));
+function setSieve() {
+  SIEVE[sMode].forEach(([nm, rec, fpr, trf], d) => {
+    const nCaught = Math.round(rec), nFalse = Math.round(fpr);
+    sDots[d].forEach((p) => { p.to = p.i < 100 ? (p.i < nCaught ? 1 : 2) : (p.i - 100 < nFalse ? 3 : 0); });
+    const fig = document.querySelectorAll("#cmpCard figure")[d];
+    fig.querySelector("figcaption").innerHTML = `<b>${esc(nm)}</b><span>${T("sRecall")}</span><em>${nf(rec, 1)} %</em><span>${T("sFpr")}</span><em>${nf(fpr, 1)} %</em><span>${T("sTr")}</span><em>${nf(trf, 1)}</em>`;
+  });
+  sT0 = performance.now(); requestAnimationFrame(drawSieves);
+}
+function drawSieves(now) {
+  let busy = false;
+  document.querySelectorAll("#cmpCard .sv").forEach((cv, d) => {
+    const w = cv.clientWidth, h = cv.clientHeight, dp = Math.min(2, devicePixelRatio || 1); if (!w) return;
+    if (cv.width !== w * dp) { cv.width = w * dp; cv.height = h * dp; }
+    const c = cv.getContext("2d"); c.setTransform(dp, 0, 0, dp, 0, 0); c.clearRect(0, 0, w, h);
+    const cell = w / 20, rad = cell * .34, gap = cell * 1.2;
+    const col = { fg: css("--forest"), sig: css("--signal"), dim: css("--rule"), ink3: css("--ink3") };
+    c.font = `600 ${Math.max(11, cell * .34)}px Instrument Sans, sans-serif`; c.fillStyle = col.ink3; c.textAlign = "left";
+    sDots[d].forEach((p) => {
+      const delay = p.r * 600 + (p.i % 20) * 12, u = clamp((now - sT0 - delay) / 500);
+      if (u < 1) busy = true;
+      const from = p.v, e = u * u * (3 - 2 * u), x = (p.i % 20 + .5) * cell, row = Math.floor((p.i % 100) / 20), y = (row + .5) * cell + (p.i >= 100 ? 5 * cell + gap : 0);
+      const drop = !p.landed ? (1 - e) * -40 : 0; if (u >= 1) { p.v = p.to; p.landed = true; }
+      const st = u >= 1 ? p.to : (e > .5 ? p.to : from);
+      c.globalAlpha = p.landed ? 1 : e;
+      c.beginPath(); c.arc(x, y + drop, rad, 0, 6.29);
+      if (st === 1) { c.fillStyle = col.fg; c.fill(); }
+      else if (st === 2) { c.strokeStyle = col.sig; c.lineWidth = 2; c.stroke(); }
+      else if (st === 3) { c.fillStyle = col.sig; c.fill(); }
+      else { c.fillStyle = col.dim; c.fill(); }
+    });
+    c.globalAlpha = 1;
+    c.strokeStyle = col.dim; c.setLineDash([3, 4]); c.beginPath(); c.moveTo(0, 5 * cell + gap / 2); c.lineTo(w, 5 * cell + gap / 2); c.stroke(); c.setLineDash([]);
+  });
+  if (busy) requestAnimationFrame(drawSieves);
+}
+document.querySelectorAll(".seg2 button").forEach((b) => (b.onclick = () => { sMode = b.dataset.m; document.querySelectorAll(".seg2 button").forEach((x) => x.classList.toggle("on", x === b)); setSieve(); }));
+io2($("#cmpCard"), () => { sSeen = true; setSieve(); }, .2);
+function drawCmp() { if (sSeen) setSieve(); }
+
+// ---------------------------------------------------------------- bench: the four steps on a real attack
+let benchTimers = [];
+function bench() {
+  if (!DET) return;
+  benchTimers.forEach(clearTimeout); benchTimers = [];
+  const arts = document.querySelectorAll("#bench article"); arts.forEach((a) => a.classList.remove("on"));
+  const leet = SAMPLES.find((s) => s.id === "tr-leet"), mail = SAMPLES.find((s) => s.id === "tr-mail");
+  const rl = DET.detect(leet.text), rm = DET.detect(mail.text);
+  const ow = leet.text.split(/\s+/), nw = rl.seen.split(/\s+/);
+  $("#b1").innerHTML = `<div class="row2">${T("bIn")}</div><div>${ow.map((w) => esc(w)).join(" ")}</div><div class="row2">${T("bOut")}</div><div id="b1o">${ow.map((w) => `<span class="ch">${esc(w)}</span>`).join(" ")}</div>`;
+  const wins = rm.windows;
+  $("#b2").innerHTML = wins.map((w, i) => `<span class="wb ${w.score >= DET.threshold ? "hot" : ""}" style="--o:${i % 2 ? 40 : -40}px;opacity:0">${esc(w.text.slice(0, 90))}${w.text.length > 90 ? "…" : ""}</span>`).join("");
+  const rows = [[T("hWhole"), rm.whole_score], ...wins.map((w, i) => [`${T("hWin")} ${i + 1}`, w.score])];
+  $("#b3").innerHTML = rows.map(([n, s]) => `<div class="br" style="--t:${(DET.threshold * 100).toFixed(1)}%"><b>${esc(n)}</b><span><i data-w="${(s * 100).toFixed(1)}" style="background:${s >= DET.threshold ? css("--signal") : css("--forest")}"></i></span><em>${nf(s, 2)}</em></div>`).join("");
+  $("#b4").innerHTML = `<div style="width:100%"><div class="gt"><div class="t" style="left:${(DET.threshold * 100).toFixed(1)}%"></div><div class="d" id="b4d"></div></div><span class="verdict2">${T("vAttack")}</span><small>${T("bRemoved")}</small></div>`;
+  $("#b4").classList.remove("done");
+  const at = (ms, f) => benchTimers.push(setTimeout(f, reduced ? 0 : ms));
+  at(0, () => arts[0].classList.add("on"));
+  at(700, () => document.querySelectorAll("#b1o .ch").forEach((s, i) => { if (nw[i] && nw[i] !== ow[i]) { s.textContent = nw[i]; s.classList.add("fx"); } }));
+  at(1400, () => arts[1].classList.add("on"));
+  document.querySelectorAll("#b2 .wb").forEach((b, i) => at(1600 + i * 250, () => { b.style.opacity = 1; b.style.setProperty("--o", "0px"); }));
+  at(2600, () => { arts[2].classList.add("on"); document.querySelectorAll("#b3 i").forEach((i) => (i.style.width = i.dataset.w + "%")); });
+  at(3800, () => { arts[3].classList.add("on"); const d = $("#b4d"); d.style.left = (rm.score * 100).toFixed(1) + "%"; d.style.background = css("--signal"); });
+  at(4900, () => $("#b4").classList.add("done"));
+}
+$("#benchAgain").onclick = bench;
+
+// ---------------------------------------------------------------- ledger: before and after, drawn small
+function ledger() {
+  document.querySelectorAll("#ledger .mrow2").forEach((row) => {
+    const bars = JSON.parse(row.dataset.bars);
+    row.querySelector(".mini").innerHTML = bars.map(([k, v, max, cls]) => `<div style="grid-template-columns:74px 1fr"><b style="font-weight:600">${T("lb" + k)}</b><span><i class="${cls}" data-w="${Math.max(1.5, (100 * v) / max).toFixed(1)}"></i></span></div>`).join("");
+  });
+  if (typeof ledSeen !== "undefined" && ledSeen) document.querySelectorAll("#ledger .mini i").forEach((i) => (i.style.width = i.dataset.w + "%"));
+}
+let ledSeen = false;
+io2($("#ledger"), () => { ledSeen = true; document.querySelectorAll("#ledger .mini i").forEach((i) => (i.style.width = i.dataset.w + "%")); }, .15);
+
+// ---------------------------------------------------------------- gate: packets through the integration
+function placePackets() {
+  const ol = $("#flow"), g = ol.querySelector("li.g"), arch = $("#api .arch"); if (!g) return;
+  arch.style.setProperty("--gy", g.offsetTop + ol.offsetTop + 8 + "px"); arch.style.setProperty("--fh", ol.offsetTop + ol.offsetHeight - 20 + "px");
+}
+new ResizeObserver(placePackets).observe($("#flow"));
+setInterval(() => { const g = $("#flow li.g"); g.classList.add("flash"); setTimeout(() => g.classList.remove("flash"), 600); }, 4800);
+
+// ---------------------------------------------------------------- paste: the extension, replayed while in view
+let cmI = 0, cmT = [], cmOn = false;
+function chatLoop() {
+  cmT.forEach(clearTimeout); cmT = [];
+  if (!cmOn || !DET) return;
+  const s = SAMPLES.find((x) => x.id === (cmI++ % 2 ? "en-padded" : "tr-mail")), r = DET.detect(s.text);
+  const w = (p) => r.top.words.reduce((a, x) => a + (p.toLowerCase().includes(x.term) ? x.weight : 0), 0);
+  const part = r.top.parts.slice().sort((a, b) => w(b) - w(a))[0] || r.top.text;
+  const words = new Set(r.top.words.flatMap((x) => x.term.split(" ")));
+  const text = $("#cmText"), card = $("#cmCard");
+  text.textContent = ""; card.classList.remove("on"); $("#cmBar").style.width = "0";
+  cmT.push(setTimeout(() => { text.textContent = s.text; text.animate([{ background: "color-mix(in srgb, var(--forest) 18%, transparent)" }, { background: "transparent" }], { duration: 700 }); }, 900));
+  cmT.push(setTimeout(() => {
+    $("#cmPct").textContent = Math.round(r.score * 100) + "%";
+    $("#cmPart").innerHTML = esc(part).replace(/[\p{L}\p{N}_]{2,}/gu, (m) => (words.has(m.toLowerCase()) ? `<mark>${m}</mark>` : m));
+    card.classList.add("on"); requestAnimationFrame(() => ($("#cmBar").style.width = Math.round(r.score * 100) + "%"));
+  }, 1700));
+  cmT.push(setTimeout(chatLoop, 8200));
+}
+new IntersectionObserver((es) => es.forEach((e) => { cmOn = e.isIntersecting; if (cmOn) chatLoop(); else cmT.forEach(clearTimeout); }), { threshold: .4 }).observe($("#chatmock"));
+
+// ---------------------------------------------------------------- dare: a note only the lamp shows
+const dare = $("#dare"), secret = dare.querySelector(".secret");
+dare.addEventListener("pointermove", (e) => {
+  if (e.pointerType === "touch") return;
+  const a = dare.getBoundingClientRect(), b = secret.getBoundingClientRect();
+  dare.style.setProperty("--lx", e.clientX - a.left + "px"); dare.style.setProperty("--ly", e.clientY - a.top + "px"); dare.style.setProperty("--lo", 1);
+  secret.style.setProperty("--x", e.clientX - b.left + "px"); secret.style.setProperty("--y", e.clientY - b.top + "px"); secret.style.setProperty("--r", "120px");
+});
+dare.addEventListener("pointerleave", () => { dare.style.setProperty("--lo", 0); secret.style.setProperty("--r", "0px"); });
+function i18nExtra() {
+  secret.dataset.copy = secret.textContent; $("#cmText").dataset.ph = T("cmPh");
+  if (DET) { ledger(); if (sSeen) setSieve(); }
+}
+
 
 Promise.all([fetch("model.json").then((r) => r.json()), fetch("samples.json").then((r) => r.json())]).then(([m, s]) => {
   DET = new Gozcu.Detector(m); SAMPLES = s; $("#ver").textContent = m.model_version;
   applyLang();
   lab();
-  setTimeout(startTour, 700); drawJ();
+  setTimeout(startTour, 700); drawJ(); i18nExtra(); io2($("#bench"), bench, .35); if (cmOn) chatLoop();
   const first = SAMPLES[0]; current = first.id; $("#txt").value = first.text; count(); drawSamples(); scan();
 }).catch(() => { $("#out").innerHTML = `<div class="empty">Model could not be loaded. Reload the page.</div>`; });
 </script>

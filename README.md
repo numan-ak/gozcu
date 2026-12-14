@@ -31,7 +31,7 @@ raise an alarm on almost everything. Gözcü is trained and evaluated on attacks
 agent setting, in Turkish and English, and it is measured where it matters: does the agent still
 get hijacked?
 
-<p align="center"><img src="docs/media/comparison.jpg" alt="Gözcü compared with ProtectAI and deepset detectors: Turkish F1, English F1, false alarms, time per text" width="100%"></p>
+<p align="center"><img src="docs/media/comparison.jpg" alt="Gözcü compared with ProtectAI and deepset detectors: attacks caught and false alarms per 100 texts" width="100%"></p>
 
 ## Results
 
@@ -53,7 +53,7 @@ false alarms down from 50 % to 31 %) and typos used by an adaptive attacker. Eve
 
 ## How it works
 
-<p align="center"><img src="docs/media/demo.jpg" alt="Gözcü demo: window scores and the most suspicious part of a padded attack" width="100%"></p>
+<p align="center"><img src="docs/media/demo.jpg" alt="Gözcü scanning desk: a padded attack annotated with window scores" width="100%"></p>
 
 **Detector.** A cascade. The text is normalised (invisible characters, look-alike letters, digits for
 letters, spaced letters), cut into two-sentence windows at sentence ends and JSON field borders, and

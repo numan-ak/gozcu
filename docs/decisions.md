@@ -481,8 +481,14 @@ why the project looks the way it does.
   alarms on harmless texts 75.0 → 16.7 %, attacks caught 80 → 100 % (main analysis).
 - **Limits:** the user study set is small (17 texts in the main analysis); the supplement was written
   by the author after seeing the study's failure types, so the study texts are a check of the fix,
-  not an independent benchmark. The agent protection (FR-08), penetration and performance numbers
-  were measured with 0.4.0 and are re-run with 0.5.0.
+  not an independent benchmark. The later study round on the 0.5.0 page is that independent check:
+  two new participants who passed the quality rules, 0 of 6 harmless texts flagged on the page, 0 of 5
+  attacks passed (0 of 9 harmless texts with every session counted).
+- **Re-run with 0.5.0 (13.12):** agent protection, 24 attacks, 16.7 → 0 % (`attack_simulation_0.5.0.md`);
+  confirmed rewrites caught 94.4 % (93.8 % with 0.4.0), 3 of 150 clean carriers flagged (0 before);
+  adaptive evasion unchanged at 20.3 % but the median number of queries for an evasion rose from 20 to
+  32; mean round trip 10.8 ms (19.4 ms), 93–105 requests/s (70–89); against the open detectors 123–134
+  texts right only for Gözcü, 5–12 the other way round, p < 10⁻²⁶.
 
 ## D-023 · 2026-12-12 · Gözcü where people paste text: a Chrome extension, and a console that remembers the session
 - **Context:** the user study showed how people actually meet indirect injection: they paste an

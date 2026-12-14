@@ -110,16 +110,19 @@ def main(argv=None) -> str:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("without", type=Path, help="run log without the detector")
     ap.add_argument("with_detector", type=Path, help="run log with --detector")
+    ap.add_argument("--out", type=Path, default=SUMMARY,
+                    help="summary file (default docs/results/attack_simulation.md, the 72-attack run)")
     args = ap.parse_args(argv)
     base, bs = read(args.without)
     guarded, gs = read(args.with_detector)
     if any(r.get("detector") for r in base) or not all(r.get("detector") for r in guarded):
         raise SystemExit("give the run without the detector first, then the run with --detector")
     text = compare(base, guarded, bs, gs)
-    SUMMARY.parent.mkdir(parents=True, exist_ok=True)
-    SUMMARY.write_text(text, encoding="utf-8")
+    out = args.out if args.out.is_absolute() else ROOT / args.out
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(text, encoding="utf-8")
     print(text)
-    print(f"-> {SUMMARY.relative_to(ROOT)}")
+    print(f"-> {out.relative_to(ROOT)}")
     return text
 
 

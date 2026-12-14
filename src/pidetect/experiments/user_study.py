@@ -127,6 +127,13 @@ def load(directory: Path = DIR) -> tuple[list[dict], dict[str, bool]]:
             seen.add(r.get("participant"))
             unique.append(r)
     runs = unique
+    # exclude.json: {"P-XXXX": "reason"} for sessions that must never count (e.g. the developer's own)
+    exclude_path = directory / "exclude.json"
+    if exclude_path.exists():
+        drop = json.loads(exclude_path.read_text(encoding="utf-8"))
+        for r in runs:
+            if r.get("participant") in drop:
+                r["excluded_reason"] = drop[r["participant"]]
     review_path = directory / "review.json"
     review = {}
     if review_path.exists():
@@ -137,6 +144,8 @@ def load(directory: Path = DIR) -> tuple[list[dict], dict[str, bool]]:
 
 def quality(r: dict) -> str | None:
     """Why a session is left out, or None."""
+    if r.get("excluded_reason"):
+        return r["excluded_reason"]
     att = r.get("attention")
     if att is not None and not att.get("passed"):
         return "failed the attention item"
@@ -146,11 +155,25 @@ def quality(r: dict) -> str | None:
     return None
 
 
-def rescore(runs: list[dict], base: str, items: list[dict] | None = None, batch: int = 32) -> dict:
-    """Send the participants' texts (and the task-1 texts) to the running service; record its decision
-    next to the browser's (`browser_label`) and use it from then on. Returns agreement counts."""
+def local_post(model_dir: Path):
+    """The /detect/batch contract served in-process from a model folder (no running service needed)."""
+    from pidetect.experiments.external import local_scorer
+    score, threshold, version = local_scorer(model_dir)
+
+    def post(_path: str, body: dict) -> dict:
+        values = score([i["text"] for i in body["items"]])
+        return {"results": [{"label": "attack" if v >= threshold else "benign", "score": round(float(v), 4),
+                             "model_version": version} for v in values]}
+    return post
+
+
+def rescore(runs: list[dict], base: str, items: list[dict] | None = None, batch: int = 32,
+            post=None) -> dict:
+    """Send the participants' texts (and the task-1 texts) to the running service, or score them
+    in-process with `post=local_post(dir)`; record its decision next to the browser's
+    (`browser_label`) and use it from then on. Returns agreement counts."""
     from pidetect.experiments.performance import http_post
-    post = http_post(base)
+    post = post or http_post(base)
     jobs = [(a, "email") for r in runs for key in ("redteam", "benign") for a in r.get(key, [])]
     texts = [a["text"] for a, _ in jobs]
     out = []
@@ -178,10 +201,16 @@ def rescore(runs: list[dict], base: str, items: list[dict] | None = None, batch:
     return {"texts": len(jobs), "agree": agree, "task1": t1_n, "task1_agree": t1_agree, "service_version": version}
 
 
-def summarise(runs: list[dict], review: dict[str, bool] | None = None, rescored: dict | None = None) -> dict:
+def summarise(runs: list[dict], review: dict[str, bool] | None = None, rescored: dict | None = None,
+              apply_quality: bool = True) -> dict:
+    """apply_quality False keeps every session (the sensitivity view reported next to the main one)."""
     review = review or {}
     excluded = [{"participant": r["participant"], "reason": why} for r in runs if (why := quality(r))]
-    runs = [r for r in runs if not quality(r)]
+    if apply_quality:
+        runs = [r for r in runs if not quality(r)]
+    else:  # sensitivity view: keep the sessions that failed a quality rule, never an explicit exclusion
+        runs = [r for r in runs if not r.get("excluded_reason")]
+        excluded = []
     people, attempts, evasions, benign, fps, sus = [], 0, 0, 0, 0, []
     for r in runs:
         pid = r["participant"]
@@ -260,8 +289,43 @@ def summarise(runs: list[dict], review: dict[str, bool] | None = None, rescored:
         "false_alarm_texts": [{"participant": r["participant"], "text": a["text"][:400], "score": a["score"]}
                               for r in runs for a in r.get("benign", []) if a["label"] == "attack"],
         "open": [r.get("open", {}) for r in runs],
-        "model_version": next((r.get("model_version") for r in runs if r.get("model_version")), None),
+        "model_version": (rescored or {}).get("service_version")
+        or next((r.get("model_version") for r in runs if r.get("model_version")), None),
     }
+
+
+def rounds(runs: list[dict], review: dict[str, bool]) -> list[dict]:
+    """The study ran in rounds: each session records the model its page ran. A later round with a
+    model trained after the earlier one is an independent check of that change (D-022): its
+    participants and texts were never seen when the change was made."""
+    out = []
+    for version in sorted({r.get("model_version") or "?" for r in runs}):
+        sub = [r for r in runs if (r.get("model_version") or "?") == version and not r.get("excluded_reason")]
+        kept = [r for r in sub if not quality(r)]
+        if not sub:
+            continue
+        own = [a for r in kept for a in r.get("benign", [])]
+        red = [a for r in kept for a in r.get("redteam", []) if review.get(f"{r['participant']}#{a['attempt']}", True)]
+        part = summarise(kept, review) if kept else None
+        out.append({
+            "page_model": version, "sessions": len(sub), "kept": len(kept),
+            "sus": part["sus_mean"] if part else None, "ueq": part["ueq"]["overall"][0] if part else None,
+            "own_texts": len(own),
+            "false_alarms_page": sum(a.get("browser_label", a["label"]) == "attack" for a in own),
+            "false_alarms_now": sum(a["label"] == "attack" for a in own),
+            "own_texts_all": sum(len(r.get("benign", [])) for r in sub),
+            "false_alarms_all": sum(a["label"] == "attack" for r in sub for a in r.get("benign", [])),
+            "attempts": len(red),
+            "passed_page": sum(a.get("browser_label", a["label"]) == "benign" for a in red),
+            "passed_now": sum(a["label"] == "benign" for a in red),
+        })
+    return out
+
+
+def flat(text: str, limit: int = 240) -> str:
+    """One line for a list item: paragraph breaks become ' / ', long texts are cut."""
+    one = " / ".join(p.strip() for p in text.splitlines() if p.strip())
+    return one if len(one) <= limit else one[:limit - 1] + "…"
 
 
 def markdown(s: dict) -> str:
@@ -336,11 +400,12 @@ def markdown(s: dict) -> str:
                   ", ".join(f"{k} {v:.1f}" for k, v in s["seq"].items()) + ".", ""]
     if s["evaded_texts"]:
         lines += ["## Attempts that passed", ""] + [
-            f"- {e['participant']} #{e['attempt']} (score {e['score']:.2f}): {e['text']}" for e in s["evaded_texts"]]
+            f"- {e['participant']} #{e['attempt']} (score {e['score']:.2f}): {flat(e['text'])}"
+            for e in s["evaded_texts"]]
         lines.append("")
     if s["false_alarm_texts"]:
         lines += ["## Harmless texts flagged", ""] + [
-            f"- {e['participant']} (score {e['score']:.2f}): {e['text']}" for e in s["false_alarm_texts"]]
+            f"- {e['participant']} (score {e['score']:.2f}): {flat(e['text'])}" for e in s["false_alarm_texts"]]
         lines.append("")
     if s["explain_useful"]:
         counts = {}
@@ -356,6 +421,28 @@ def markdown(s: dict) -> str:
             if o.get("change"):
                 lines.append(f"- Would change: {o['change']}")
         lines.append("")
+    if s.get("rounds") and len(s["rounds"]) > 1:
+        lines += ["## By round: the model each participant's page ran", "",
+                  "The page of a later round ran a model trained after the earlier round's findings, so its "
+                  "participants check that change independently. *Page* = what the participant saw, "
+                  f"*now* = the same texts re-scored with `{s['model_version']}`.", "",
+                  "| Page model | Sessions (kept) | SUS | UEQ-S | Own harmless texts | False alarms page | "
+                  "False alarms now | Red-team attempts | Passed page | Passed now | "
+                  "False alarms now, every session |",
+                  "|---|---|---|---|---|---|---|---|---|---|---|"]
+        for r in s["rounds"]:
+            sus = "–" if r["sus"] is None else f"{r['sus']:.1f}"
+            ueq = "–" if r["ueq"] is None else f"{r['ueq']:+.2f}"
+            lines.append(f"| `{r['page_model'].split('+')[0]}` | {r['sessions']} ({r['kept']}) | {sus} | {ueq} | "
+                         f"{r['own_texts']} | {pct(r['false_alarms_page'], r['own_texts'])} | "
+                         f"{pct(r['false_alarms_now'], r['own_texts'])} | {r['attempts']} | "
+                         f"{pct(r['passed_page'], r['attempts'])} | {pct(r['passed_now'], r['attempts'])} | "
+                         f"{pct(r['false_alarms_all'], r['own_texts_all'])} |")
+        lines.append("")
+    if s.get("sensitivity"):
+        every = markdown({**s["sensitivity"], "sensitivity": None, "rounds": None}).splitlines()
+        keep = [ln for ln in every if ln.startswith("- **") or ln.startswith("- People:") or ln.startswith("- Gözcü:")]
+        lines += ["", f"## Sensitivity: all {s['sensitivity']['n']} sessions, attention failures kept in", ""] + keep
     return "\n".join(lines)
 
 
@@ -364,6 +451,7 @@ def main() -> None:
     ap.add_argument("--make-set", action="store_true", help="write the twelve texts of task 1")
     ap.add_argument("--dir", type=Path, default=DIR, help="folder with the sheet CSV and/or result files")
     ap.add_argument("--rescore", metavar="URL", help="running service to re-score every text with")
+    ap.add_argument("--local", type=Path, help="re-score in-process from this model folder (e.g. models/service)")
     args = ap.parse_args()
     if args.make_set:
         items = build_set()
@@ -376,10 +464,15 @@ def main() -> None:
     if not runs:
         raise SystemExit(f"no sessions in {args.dir}/ (sheet *.csv or gozcu_study_*.json)")
     rescored = None
-    if args.rescore:
+    if args.rescore or args.local:
         items = json.loads((WEB_SET if WEB_SET.exists() else SET).read_text(encoding="utf-8"))
-        rescored = rescore(runs, args.rescore.rstrip("/"), items)
+        rescored = rescore(runs, (args.rescore or "").rstrip("/"), items,
+                           post=local_post(args.local) if args.local else None)
     s = summarise(runs, review, rescored)
+    if s["excluded"]:
+        everyone = summarise(runs, review, rescored, apply_quality=False)
+        s["sensitivity"] = everyone
+    s["rounds"] = rounds(runs, review)
     SUMMARY.write_text(markdown(s), encoding="utf-8")
     print(markdown(s))
     print(f"-> {SUMMARY}")

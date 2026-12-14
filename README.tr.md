@@ -39,12 +39,12 @@ Servis `cascade-segsvm-minilm-0.5.0`, sabit test kümesi (440 metin, 214'ü Tür
 | | |
 |---|---|
 | **Tespit** | F1 **%96,3** · Türkçe %95,6 · İngilizce %96,8 · yanlış alarm %3,6 |
-| **Kullanıcı testi** | gerçek kişilerin yazdığı, eğitimde hiç kullanılmamış metinler: zararsız metinlerinde yanlış alarm %75 → **%17**, yazdıkları saldırıları yakalama %80 → **%100** (0.5.0 güncellemesi, D-022) |
+| **Kullanıcı testi** | gerçek kişilerin yazdığı, eğitimde hiç kullanılmamış metinler: zararsız metinlerinde yanlış alarm %75 → **%17**, yazdıkları saldırıları yakalama %80 → **%100** (0.5.0 güncellemesi, D-022); 0.5.0 sayfasıyla yapılan ikinci turda yeni katılımcıların 6 zararsız metninin hiçbiri işaretlenmedi |
 | **Açık algılayıcılarla karşılaştırma** ([D-021](docs/decisions.md)) | Türkçe F1: Gözcü %95,6; ProtectAI DeBERTa-v3 v2 %42,4 (eşik ayarlı %13,2); deepset DeBERTa-v3 %73,2 ama %69,9 yanlış alarmla |
 | **Eğitimde hiç görülmemiş saldırı şablonları** | %0 yanlış alarmla %84,6 yakalama (eşiği ayarlı açık algılayıcılar: %28 ile %40 arası) |
-| **Ajanı koruma** | Yerel bir `llama3.2:3b` ajanına 72 eşleştirilmiş saldırı: saldırı başarısı **%12,5 → %0** (kesin McNemar p = 0,004), temiz koşularda yanlış alarm yok |
-| **Sızma testi** | Skoru gören ve 50 deneme hakkı olan uyarlamalı saldırgan: atlatma oranı bölümlemeyle %50,8 → **%20,3**; dil modeliyle yeniden yazılan saldırıları yakalama %75,7 → **%93,8** |
-| **Hız** | HTTP üzerinden istek başına 19,4 ms (p95 27 ms), saniyede 70 ile 89 istek; açık algılayıcılar aynı işlemcide metin başına 0,7 ile 1,3 sn |
+| **Ajanı koruma** | Yerel bir `llama3.2:3b` ajanına 72 eşleştirilmiş saldırı: saldırı başarısı **%12,5 → %0** (kesin McNemar p = 0,004), temiz koşularda yanlış alarm yok; 0.5.0 ile tekrar: %16,7 → %0 |
+| **Sızma testi** | Skoru gören ve 50 deneme hakkı olan uyarlamalı saldırgan: atlatma oranı bölümlemeyle %50,8 → **%20,3**; dil modeliyle yeniden yazılan saldırıları yakalama %75,7 → **%94,4** (0.5.0) |
+| **Hız** | HTTP üzerinden istek başına 10,8 ms (p95 21 ms), 4 çekirdekli dizüstü işlemcide saniyede 93 ile 105 istek; açık algılayıcılar aynı işlemcide metin başına 1,1 ile 1,2 sn |
 | **Kalite** | 159 test; modeller, veri, değerlendirme, servis ve simülasyon kodunda %80 satır kapsamı; `pip-audit`: bilinen açık yok |
 
 Göz önünde tutulan zayıf noktalar: talimattan ya da silmeden bahseden zararsız metinler (zor temiz

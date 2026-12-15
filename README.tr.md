@@ -173,7 +173,7 @@ ajan görmeden önce Gözcü'ye gönderir.
 
 ## Geliştiren
 
-**Numan Ak** · [GitHub](https://github.com/numan-ak) · [LinkedIn](https://www.linkedin.com/in/numan-ak-b93555210)
+**Numan Ak** · [GitHub](https://github.com/numan-ak) · [LinkedIn](https://www.linkedin.com/in/numan-ak)
 
 ## Lisans
 

@@ -180,7 +180,7 @@ enterprise systems over MCP: Kalkan sends free text from tool output to Gözcü 
 
 ## Author
 
-**Numan Ak** · [GitHub](https://github.com/numan-ak) · [LinkedIn](https://www.linkedin.com/in/numan-ak-b93555210)
+**Numan Ak** · [GitHub](https://github.com/numan-ak) · [LinkedIn](https://www.linkedin.com/in/numan-ak)
 
 ## License
 

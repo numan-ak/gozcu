@@ -13,9 +13,12 @@
 [English](README.md) · **Türkçe**
 
 **▶ [Tarayıcıda dene](https://numan-ak.github.io/gozcu/)** · cihazında çalışır, hiçbir şey yüklenmez
+· **[Tanıtım videosunu izle](https://youtu.be/_Byij37I9qs)** (1:29) · [İngilizce sürüm](https://youtu.be/WKNTnchvdfE)
 · **[Kullanıcı çalışmasına katıl](https://numan-ak.github.io/gozcu/study/)** (20 dakika)
 
 </div>
+
+<p align="center"><a href="https://youtu.be/_Byij37I9qs"><img src="https://img.youtube.com/vi/_Byij37I9qs/maxresdefault.jpg" alt="Gözcü tanıtım videosu, YouTube" width="80%"></a></p>
 
 ---
 

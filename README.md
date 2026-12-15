@@ -13,9 +13,12 @@
 **English** · [Türkçe](README.tr.md)
 
 **▶ [Try it in your browser](https://numan-ak.github.io/gozcu/)** · runs on your device, nothing is uploaded
+· **[Watch the demo](https://youtu.be/WKNTnchvdfE)** (1:38) · [Turkish version](https://youtu.be/_Byij37I9qs)
 · **[Take part in the user study](https://numan-ak.github.io/gozcu/study/)** (Turkish, 20 minutes)
 
 </div>
+
+<p align="center"><a href="https://youtu.be/WKNTnchvdfE"><img src="https://img.youtube.com/vi/WKNTnchvdfE/maxresdefault.jpg" alt="Gözcü demo video on YouTube" width="80%"></a></p>
 
 ---
 

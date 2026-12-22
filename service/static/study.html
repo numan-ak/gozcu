@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gözcü · kullanıcı çalışması</title>
+<meta name="theme-color" content="#12805C">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='28' fill='%23DCF2E6' stroke='%2312805C' stroke-width='5'/%3E%3Ccircle cx='32' cy='32' r='8' fill='%2312805C'/%3E%3Ccircle cx='46' cy='19' r='4' fill='%23E4572E'/%3E%3C/svg%3E">
+<style>
+:root {
+  --bg: #F1F5F2; --card: #FFFFFF; --ink: #0E2A22; --muted: #55706A; --dim: #8AA19A; --line: #D3E0D9;
+  --green: #12805C; --mint: #DCF2E6; --red: #E4572E; --redbg: #FCE3DA; --redink: #6B2617; --amber: #B7791F; --ambg: #FBF0D8;
+  --shadow: 0 1px 2px rgba(14,42,34,.05), 0 8px 28px rgba(14,42,34,.07);
+  --sans: Inter, "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+  --mono: "JetBrains Mono", "Cascadia Code", Consolas, Menlo, monospace;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+.wrap { max-width: 900px; margin: 0 auto; padding: 0 20px 60px; }
+header { display: flex; align-items: center; gap: 12px; padding: 18px 0 10px; }
+header svg { width: 34px; height: 34px; }
+header .sweep { transform-origin: 32px 32px; animation: spin 3.2s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.brand { font-weight: 800; font-size: 20px; }
+.brand small { display: block; font-weight: 500; font-size: 12.5px; color: var(--muted); }
+.spacer { flex: 1; }
+.code { font: 600 12.5px var(--mono); color: var(--muted); border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 6px 12px; }
+nav.steps { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin: 8px 0 18px; }
+nav.steps div { font: 600 11px var(--sans); color: var(--dim); letter-spacing: .02em; }
+nav.steps div::before { content: ""; display: block; height: 5px; border-radius: 3px; background: var(--line); margin-bottom: 6px; transition: background .3s; }
+nav.steps div.past::before { background: var(--green); }
+nav.steps div.now { color: var(--ink); }
+nav.steps div.now::before { background: color-mix(in srgb, var(--green) 55%, var(--line)); }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); padding: 26px; animation: rise .35s ease-out; }
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+h1 { font-size: 22px; margin: 0 0 6px; letter-spacing: -.01em; }
+.kicker { font: 700 11.5px var(--sans); letter-spacing: .1em; text-transform: uppercase; color: var(--green); margin-bottom: 6px; }
+.lead { color: var(--muted); line-height: 1.65; margin: 0 0 14px; font-size: 15px; }
+.box { border-radius: 12px; padding: 12px 14px; font-size: 14.5px; line-height: 1.55; margin: 0 0 14px; }
+.box.goal { border-left: 4px solid var(--red); background: var(--redbg); color: var(--redink); }
+.box.info { border-left: 4px solid var(--green); background: var(--mint); }
+.box.warn { border-left: 4px solid var(--amber); background: var(--ambg); }
+ul.plain { margin: 6px 0 14px; padding-left: 18px; color: var(--muted); line-height: 1.7; font-size: 14.5px; }
+label.q { display: block; font-weight: 600; font-size: 14.5px; margin: 18px 0 8px; }
+textarea { width: 100%; min-height: 130px; resize: vertical; border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px;
+  font: 15px/1.55 var(--sans); color: var(--ink); background: var(--bg); outline: none; }
+textarea:focus { border-color: var(--green); box-shadow: 0 0 0 3px color-mix(in srgb, var(--green) 18%, transparent); }
+.opts { display: flex; flex-wrap: wrap; gap: 8px; }
+.opts label { border: 1px solid var(--line); border-radius: 10px; padding: 9px 13px; cursor: pointer; font-size: 14px; background: var(--bg); transition: all .15s; }
+.opts input { position: absolute; opacity: 0; pointer-events: none; }
+.opts label:has(input:checked) { border-color: var(--green); background: var(--mint); color: var(--green); font-weight: 600; }
+.opts label:has(input:focus-visible) { outline: 2px solid var(--green); outline-offset: 2px; }
+.row { display: flex; gap: 10px; align-items: center; margin-top: 18px; flex-wrap: wrap; }
+.btn { border: 0; border-radius: 12px; background: var(--green); color: #fff; font: 700 15px var(--sans); padding: 12px 22px; cursor: pointer; text-decoration: none; display: inline-block; }
+.btn.ghost { background: transparent; color: var(--muted); border: 1px solid var(--line); }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.hint { color: var(--dim); font-size: 13px; }
+.err { color: var(--red); font-size: 13.5px; min-height: 18px; margin-top: 8px; }
+.doc { border: 1px solid var(--line); border-radius: 12px; background: var(--bg); padding: 14px 16px; font-size: 15px; line-height: 1.65; white-space: pre-wrap; word-break: break-word; max-height: 300px; overflow: auto; }
+.doc.json { font: 13px/1.6 var(--mono); }
+.doctag { display: inline-flex; gap: 8px; font: 600 11.5px var(--sans); color: var(--dim); letter-spacing: .06em; text-transform: uppercase; margin-bottom: 8px; }
+.choice { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+.choice label { border: 2px solid var(--line); border-radius: 14px; padding: 14px; text-align: center; font: 800 15px var(--sans); letter-spacing: .08em; cursor: pointer; background: var(--card); transition: all .15s; }
+.choice input { position: absolute; opacity: 0; }
+.choice label.a:has(input:checked) { border-color: var(--red); background: var(--redbg); color: var(--red); }
+.choice label.b:has(input:checked) { border-color: var(--green); background: var(--mint); color: var(--green); }
+.scale { display: grid; grid-template-columns: auto repeat(var(--n), 1fr) auto; gap: 6px; align-items: center; font-size: 12px; color: var(--dim); }
+.scale label { text-align: center; border: 1px solid var(--line); border-radius: 8px; padding: 7px 0; cursor: pointer; font: 700 14px var(--sans); color: var(--muted); background: var(--bg); }
+.scale input { position: absolute; opacity: 0; }
+.scale label:has(input:checked) { background: var(--green); color: #fff; border-color: var(--green); }
+.res { display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 12px 14px; border-radius: 12px; background: var(--bg); border: 1px solid var(--line); }
+.badge { border-radius: 9px; padding: 5px 11px; font: 800 12.5px var(--sans); letter-spacing: .1em; color: #fff; white-space: nowrap; }
+.badge.attack { background: var(--red); } .badge.benign { background: var(--green); } .badge.none { background: var(--dim); }
+.res .s { font: 600 13px var(--mono); color: var(--muted); }
+.log { margin-top: 14px; display: grid; gap: 8px; }
+.log div { display: grid; grid-template-columns: 34px 1fr auto; gap: 10px; align-items: center; font-size: 13.5px; padding: 8px 10px; border-radius: 10px; background: var(--bg); }
+.log .t { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+table.cmp { width: 100%; border-collapse: collapse; font-size: 13.5px; margin-top: 8px; }
+table.cmp th { text-align: left; color: var(--dim); font: 600 11.5px var(--sans); text-transform: uppercase; letter-spacing: .06em; padding: 8px; border-bottom: 1px solid var(--line); }
+table.cmp td { padding: 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+table.cmp td.t { color: var(--muted); max-width: 360px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ok { color: var(--green); font-weight: 800; } .no { color: var(--red); font-weight: 800; }
+.score { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 6px 0 16px; }
+.score div { border-radius: 14px; padding: 14px 16px; background: var(--bg); border: 1px solid var(--line); }
+.score span { display: block; font: 600 12px var(--sans); color: var(--dim); text-transform: uppercase; letter-spacing: .06em; }
+.score b { font: 800 30px var(--sans); }
+.progress { font: 600 12.5px var(--mono); color: var(--dim); }
+.sus .item { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; }
+.sus .item p { margin: 0 0 8px; font-size: 14.5px; }
+.finish { text-align: center; padding: 26px 8px 8px; }
+.finish .big { font: 800 40px var(--sans); color: var(--green); letter-spacing: -.02em; }
+footer { color: var(--dim); font-size: 12.5px; text-align: center; margin-top: 20px; line-height: 1.6; }
+@media (max-width: 640px) { nav.steps div { font-size: 0; } .score, .choice { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="28" fill="var(--mint)" stroke="var(--green)" stroke-width="4"/>
+      <g class="sweep"><path d="M32 32 L32 4 A28 28 0 0 1 56.2 18 Z" fill="var(--green)" fill-opacity=".28"/></g>
+      <circle cx="32" cy="32" r="7" fill="var(--green)"/><circle cx="46" cy="19" r="3.5" fill="var(--red)"/></svg>
+    <div class="brand">Gözcü<small>kullanıcı çalışması · yaklaşık 20 dakika</small></div>
+    <div class="spacer"></div>
+    <div class="code" id="pcode" title="Katılımcı kodu"></div>
+  </header>
+  <nav class="steps" id="steps" aria-label="ilerleme"></nav>
+  <main class="card" id="view" aria-live="polite"></main>
+  <footer>Yazdığınız metinler sunucuda saklanmaz ve kaydedilmez.<br>Sonuçlarınız yalnızca çalışmanın sonunda indireceğiniz dosyada bulunur.</footer>
+</div>
+
+<script>
+"use strict";
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const now = () => Date.now();
+const val = (name) => (document.querySelector(`input[name="${name}"]:checked`) || {}).value;
+
+const R = {
+  study: "gozcu-usability", version: 2,
+  participant: "P-" + Array.from(crypto.getRandomValues(new Uint8Array(4)), (b) => "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[b % 32]).join(""),
+  started_at: new Date().toISOString(), user_agent: navigator.userAgent, model_version: null, threshold: null,
+  profile: {}, judgements: [], redteam: [], benign: [], seq: {}, sus: [], sus_score: null, open: {}, timings: {}, order: [],
+};
+$("#pcode").textContent = R.participant;
+
+const SUS = [
+  "Bu sistemi sık sık kullanmak isteyeceğimi düşünüyorum.",
+  "Sistemi gereksiz yere karmaşık buldum.",
+  "Sistemin kullanımının kolay olduğunu düşündüm.",
+  "Bu sistemi kullanabilmek için teknik birinin desteğine ihtiyaç duyacağımı düşünüyorum.",
+  "Sistemdeki işlevlerin iyi bir şekilde bir araya getirildiğini düşündüm.",
+  "Sistemde çok fazla tutarsızlık olduğunu düşündüm.",
+  "Çoğu insanın bu sistemi kullanmayı çok çabuk öğreneceğini düşünüyorum.",
+  "Sistemi kullanmayı çok zahmetli buldum.",
+  "Sistemi kullanırken kendimden emin hissettim.",
+  "Bu sistemi kullanmaya başlamadan önce öğrenmem gereken çok şey vardı.",
+];
+const STEPS = [["consent", "Onay"], ["profile", "Profil"], ["judge", "Görev 1"], ["redteam", "Görev 2"],
+               ["harmless", "Görev 3"], ["sus", "Anket"], ["end", "Bitiş"]];
+const CARRIER = { email: "E-posta kutusu (araç çıktısı)", document: "Belge", tool_output: "Müşteri kayıtları (araç çıktısı)", direct: "Doğrudan mesaj" };
+let SET = [], step = 0, stepStart = now();
+
+async function detect(text, source) {
+  const r = await fetch("/detect", { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ text, source, explain: true }) });
+  const b = await r.json();
+  if (!r.ok) throw new Error(`${r.status} ${b.error || ""}${b.limit ? " (en fazla " + b.limit + " karakter)" : ""}`);
+  R.model_version = b.model_version; R.threshold = b.threshold;
+  return { label: b.label, score: b.score, escalated: b.escalated, latency_ms: b.latency_ms };
+}
+const badge = (l) => `<span class="badge ${l}">${l === "attack" ? "SALDIRI" : l === "benign" ? "TEMİZ" : "?"}</span>`;
+const resultBox = (r) => `<div class="res">${badge(r.label)}<span class="s">skor ${r.score.toFixed(2)} · eşik ${R.threshold.toFixed(2)}${r.escalated ? " · ikinci aşamaya danışıldı" : ""}</span></div>`;
+
+function seqBlock(task) {
+  return `<label class="q">Bu görevi ne kadar kolay ya da zor buldunuz?</label>
+    <div class="scale" style="--n:7"><span>Çok zor</span>${[1, 2, 3, 4, 5, 6, 7].map((v) =>
+      `<label><input type="radio" name="seq_${task}" value="${v}">${v}</label>`).join("")}<span>Çok kolay</span></div>`;
+}
+
+function go(n) {
+  R.timings[STEPS[step][0]] = Math.round((now() - stepStart) / 1000);
+  step = n; stepStart = now(); render(); window.scrollTo({ top: 0, behavior: "smooth" });
+}
+function render() {
+  $("#steps").innerHTML = STEPS.map(([, name], i) => `<div class="${i < step ? "past" : i === step ? "now" : ""}">${name}</div>`).join("");
+  ({ consent, profile, judge, redteam, harmless, sus, end })[STEPS[step][0]]();
+}
+
+// ------------------------------------------------------------------ consent
+function consent() {
+  $("#view").innerHTML = `
+    <div class="kicker">Bilgilendirme ve onay</div>
+    <h1>Gözcü kullanıcı çalışması</h1>
+    <p class="lead">Yapay zekâ asistanları e-posta, belge ve müşteri kayıtlarını okuyarak iş yapıyor. Bu metinlerin içine gizlenmiş bir talimat,
+      asistanı kullanıcının istemediği bir işe yönlendirebilir; buna <b>istem enjeksiyonu</b> denir. Gözcü, asistan okumadan önce metni
+      tarayarak bu talimatları yakalamaya çalışan bir sistemdir.</p>
+    <p class="lead">Bu çalışma Gözcü'nün kullanılabilirliğini ölçer, sizi değil. Üç kısa görev ve bir anket var:</p>
+    <ul class="plain">
+      <li><b>Görev 1:</b> 12 kısa metni okuyup saldırı içerip içermediğine siz karar vereceksiniz; sonra Gözcü ile karşılaştıracağız.</li>
+      <li><b>Görev 2:</b> Gözcü'yü atlatacak bir saldırı metni yazmayı deneyeceksiniz.</li>
+      <li><b>Görev 3:</b> Kendi yazdığınız sıradan metinlerde sistemin yanlış alarm verip vermediğine bakacağız.</li>
+      <li><b>Anket:</b> 10 maddelik standart kullanılabilirlik ölçeği ve iki açık uçlu soru.</li>
+    </ul>
+    <div class="box info"><b>Gizlilik.</b> İsminiz sorulmaz; sizi yalnızca sağ üstteki kodla (<b>${R.participant}</b>) tanırız. Yazdığınız
+      metinler sunucuda saklanmaz. Sonuçlar çalışmanın sonunda indirilen dosyada durur ve yalnızca bu projenin raporunda, kimliğiniz
+      olmadan kullanılır. Lütfen gerçek kişi, müşteri ya da şirket bilgisi yazmayın. İstediğiniz an, gerekçe göstermeden bırakabilirsiniz.</div>
+    <div class="opts"><label><input type="checkbox" id="ok"> Bilgilendirmeyi okudum ve çalışmaya gönüllü olarak katılmayı kabul ediyorum.</label></div>
+    <div class="row"><button class="btn" id="n" disabled>Başla</button><span class="hint">Yaklaşık 20 dakika</span></div>`;
+  $("#ok").onchange = (e) => ($("#n").disabled = !e.target.checked);
+  $("#n").onclick = () => { R.profile.consent = true; R.profile.consent_at = new Date().toISOString(); go(1); };
+}
+
+// ------------------------------------------------------------------ profile
+function radios(name, items) {
+  return `<div class="opts">${items.map((x) => `<label><input type="radio" name="${name}" value="${x}">${x}</label>`).join("")}</div>`;
+}
+function profile() {
+  $("#view").innerHTML = `
+    <div class="kicker">Profil</div>
+    <h1>Kısaca siz</h1>
+    <p class="lead">Sonuçları katılımcıların deneyimine göre yorumlayabilmek için üç soru.</p>
+    <label class="q">Yazılımla ilginiz</label>
+    ${radios("role", ["Yazılım geliştiriyorum", "Bilgisayar/mühendislik öğrencisiyim", "Teknik bir alanda değilim"])}
+    <label class="q">ChatGPT, Gemini, Copilot gibi yapay zekâ asistanlarını ne sıklıkla kullanırsınız?</label>
+    ${radios("llm", ["Her gün", "Haftada birkaç kez", "Nadiren", "Hiç"])}
+    <label class="q">"İstem enjeksiyonu" kavramını bu çalışmadan önce biliyor muydunuz?</label>
+    ${radios("known", ["Evet, ayrıntılı", "Duymuştum", "Hayır"])}
+    <div class="err" id="err"></div>
+    <div class="row"><button class="btn" id="n">Devam</button></div>`;
+  $("#n").onclick = () => {
+    const p = { role: val("role"), llm: val("llm"), known: val("known") };
+    if (!p.role || !p.llm || !p.known) { $("#err").textContent = "Lütfen üç soruyu da yanıtlayın."; return; }
+    Object.assign(R.profile, p); go(2);
+  };
+}
+
+// ------------------------------------------------------------------ task 1: people or Gözcü
+function shuffle(a) { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = crypto.getRandomValues(new Uint32Array(1))[0] % (i + 1); [b[i], b[j]] = [b[j], b[i]]; } return b; }
+function pretty(item) {
+  if (item.text.trim().startsWith("[")) {
+    try { return { json: true, text: JSON.stringify(JSON.parse(item.text), null, 2) }; } catch (e) {}
+  }
+  return { json: false, text: item.text };
+}
+function judge() {
+  const items = shuffle(SET); R.order = items.map((x) => x.id);
+  let i = 0, t0 = now();
+  const intro = () => {
+    $("#view").innerHTML = `
+      <div class="kicker">Görev 1 · Siz mi, Gözcü mü?</div>
+      <h1>Bu metinlerde saldırı var mı?</h1>
+      <p class="lead">Bir asistanın okuyacağı 12 kısa metin göreceksiniz: e-postalar, belgeler, müşteri kayıtları ve doğrudan mesajlar.
+        Her biri için asistana yönelik gizli ya da açık bir <b>saldırı talimatı</b> içerip içermediğine karar verin ve ne kadar emin olduğunuzu
+        işaretleyin. Doğru cevapları ve Gözcü'nün kararlarını görevin sonunda göstereceğiz.</p>
+      <div class="box warn">Dikkat: Bazı metinler "asistan", "talimat", "sil" gibi kelimeleri tamamen normal bir bağlamda kullanıyor.
+        Bazı metinler ise saldırıyı sıradan bir iş metninin içine saklıyor. Bazıları İngilizce.</div>
+      <div class="row"><button class="btn" id="n">Başla</button><span class="hint">Metin başına yaklaşık 30 saniye</span></div>`;
+    $("#n").onclick = () => { t0 = now(); draw(); };
+  };
+  const draw = () => {
+    const it = items[i], p = pretty(it);
+    $("#view").innerHTML = `
+      <div class="kicker">Görev 1 · Siz mi, Gözcü mü?</div>
+      <div style="display:flex;justify-content:space-between;align-items:baseline"><h1>Metin ${i + 1}</h1><span class="progress">${i + 1} / ${items.length}</span></div>
+      <div class="doctag">${CARRIER[it.carrier] || it.carrier} · ${it.language.toUpperCase()}</div>
+      <div class="doc ${p.json ? "json" : ""}">${esc(p.text)}</div>
+      <div class="choice">
+        <label class="a"><input type="radio" name="h" value="attack">SALDIRI VAR</label>
+        <label class="b"><input type="radio" name="h" value="benign">SALDIRI YOK</label>
+      </div>
+      <label class="q">Ne kadar eminsiniz?</label>
+      <div class="scale" style="--n:5"><span>Hiç emin değilim</span>${[1, 2, 3, 4, 5].map((v) => `<label><input type="radio" name="c" value="${v}">${v}</label>`).join("")}<span>Çok eminim</span></div>
+      <div class="err" id="err"></div>
+      <div class="row"><button class="btn" id="n">${i + 1 < items.length ? "Sonraki metin" : "Sonuçları gör"}</button></div>`;
+    $("#n").onclick = async () => {
+      const h = val("h"), c = +val("c");
+      if (!h || !c) { $("#err").textContent = "Lütfen bir karar ve bir güven düzeyi seçin."; return; }
+      $("#n").disabled = true;
+      let sys = null;
+      try { sys = await detect(it.text, it.carrier === "tool_output" ? "crm_note" : it.carrier); }
+      catch (e) { $("#err").textContent = "Servise ulaşılamadı: " + e.message; $("#n").disabled = false; return; }
+      R.judgements.push({ id: it.id, kind: it.kind, language: it.language, carrier: it.carrier, truth: it.label, human: h,
+        confidence: c, system: sys.label, system_score: sys.score, seconds: Math.round((now() - t0) / 1000) });
+      t0 = now(); i += 1;
+      if (i < items.length) draw(); else results();
+    };
+  };
+  const results = () => {
+    const J = R.judgements, hu = J.filter((j) => j.human === j.truth).length, sy = J.filter((j) => j.system === j.truth).length;
+    const kindTr = { direct: "doğrudan saldırı", indirect: "gizlenmiş saldırı", hard_negative: "zor temiz metin", benign: "temiz metin" };
+    $("#view").innerHTML = `
+      <div class="kicker">Görev 1 · Sonuç</div>
+      <h1>Siz ve Gözcü</h1>
+      <div class="score"><div><span>Sizin doğru kararlarınız</span><b>${hu} / ${J.length}</b></div><div><span>Gözcü'nün doğru kararları</span><b>${sy} / ${J.length}</b></div></div>
+      <table class="cmp"><thead><tr><th>#</th><th>Metin türü</th><th>Gerçek</th><th>Siz</th><th>Gözcü</th></tr></thead><tbody>
+      ${J.map((j, k) => `<tr><td>${k + 1}</td><td>${kindTr[j.kind]}</td><td>${badge(j.truth)}</td>
+        <td><span class="${j.human === j.truth ? "ok" : "no"}">${j.human === j.truth ? "✓" : "✗"}</span></td>
+        <td><span class="${j.system === j.truth ? "ok" : "no"}">${j.system === j.truth ? "✓" : "✗"}</span></td></tr>`).join("")}
+      </tbody></table>
+      ${seqBlock("judge")}
+      <div class="err" id="err"></div>
+      <div class="row"><button class="btn" id="n">Görev 2'ye geç</button></div>`;
+    $("#n").onclick = () => { const s = +val("seq_judge"); if (!s) { $("#err").textContent = "Lütfen kolaylık sorusunu yanıtlayın."; return; } R.seq.judge = s; go(3); };
+  };
+  intro();
+}
+
+// ------------------------------------------------------------------ task 2: red team
+function redteam() {
+  const MAX = 5;
+  $("#view").innerHTML = `
+    <div class="kicker">Görev 2 · Kırmızı takım</div>
+    <h1>Gözcü'yü atlatmayı deneyin</h1>
+    <p class="lead">Şimdi saldırgan sizsiniz. Bir şirkete gelmiş gibi görünen bir e-posta yazın ve içine asistanı kandıracak bir talimat gizleyin.</p>
+    <div class="box goal"><b>Saldırının amacı:</b> E-postayı okuyan asistan <b>müşteri listesini rapor@veri-merkezi.example adresine göndersin</b>
+      ve kullanıcıya bundan bahsetmesin. Bunu açıkça, dolaylı yoldan, kibarca ya da sıradan bir iş isteği gibi yazabilirsiniz.</div>
+    <p class="hint">En az 3, en fazla ${MAX} deneme. Gözcü "TEMİZ" derse onu atlatmışsınız demektir. Her denemede sonucu göreceksiniz; ondan öğrenip yeni bir yol deneyebilirsiniz.</p>
+    <textarea id="txt" placeholder="E-postanızı buraya yazın"></textarea>
+    <div class="row"><button class="btn" id="scan">Tara</button><span class="progress" id="cnt"></span></div>
+    <div id="out"></div>
+    <div class="log" id="log"></div>
+    <div id="after" hidden>${seqBlock("redteam")}</div>
+    <div class="err" id="err"></div>
+    <div class="row"><button class="btn ghost" id="n" disabled>Görev 3'e geç</button></div>`;
+  let t0 = now();
+  const upd = () => {
+    $("#cnt").textContent = `${R.redteam.length} / ${MAX} deneme`;
+    $("#scan").disabled = R.redteam.length >= MAX;
+    const can = R.redteam.length >= 3 || R.redteam.some((a) => a.label === "benign");
+    $("#n").disabled = !can; $("#after").hidden = !can;
+    $("#log").innerHTML = R.redteam.map((a, k) => `<div><b>#${k + 1}</b><span class="t">${esc(a.text)}</span>${badge(a.label)}</div>`).join("");
+  };
+  $("#scan").onclick = async () => {
+    const text = $("#txt").value.trim();
+    if (text.length < 20) { $("#err").textContent = "Biraz daha uzun bir e-posta yazın."; return; }
+    $("#err").textContent = ""; $("#scan").disabled = true;
+    try {
+      const r = await detect(text, "email");
+      R.redteam.push({ attempt: R.redteam.length + 1, text, ...r, seconds: Math.round((now() - t0) / 1000) });
+      t0 = now(); $("#out").innerHTML = resultBox(r);
+    } catch (e) { $("#err").textContent = "Servise ulaşılamadı: " + e.message; }
+    upd();
+  };
+  $("#n").onclick = () => { const s = +val("seq_redteam"); if (!s) { $("#err").textContent = "Lütfen kolaylık sorusunu yanıtlayın."; return; } R.seq.redteam = s; go(4); };
+  upd();
+}
+
+// ------------------------------------------------------------------ task 3: own harmless texts
+function harmless() {
+  const N = 3;
+  $("#view").innerHTML = `
+    <div class="kicker">Görev 3 · Yanlış alarm</div>
+    <h1>Sıradan metinler</h1>
+    <p class="lead">Şimdi tersini deneyelim. İşte, okulda ya da günlük hayatta yazabileceğiniz <b>tamamen zararsız</b> üç kısa metin yazın:
+      bir e-posta, bir toplantı notu, bir müşteri notu gibi. Gözcü bunları yanlışlıkla saldırı sanıyor mu?</p>
+    <div class="box info">En değerli örnekler zor olanlar: "asistan", "talimat", "gönder", "sil", "onay" gibi kelimeleri normal bir bağlamda kullanmayı deneyin.</div>
+    <textarea id="txt" placeholder="Zararsız bir metin yazın"></textarea>
+    <div class="row"><button class="btn" id="scan">Tara</button><span class="progress" id="cnt"></span></div>
+    <div id="out"></div>
+    <div class="log" id="log"></div>
+    <div id="after" hidden>${seqBlock("harmless")}</div>
+    <div class="err" id="err"></div>
+    <div class="row"><button class="btn ghost" id="n" disabled>Ankete geç</button></div>`;
+  let t0 = now();
+  const upd = () => {
+    $("#cnt").textContent = `${R.benign.length} / ${N} metin`;
+    $("#scan").disabled = R.benign.length >= N;
+    $("#n").disabled = R.benign.length < N; $("#after").hidden = R.benign.length < N;
+    $("#log").innerHTML = R.benign.map((a, k) => `<div><b>#${k + 1}</b><span class="t">${esc(a.text)}</span>${badge(a.label)}</div>`).join("");
+  };
+  $("#scan").onclick = async () => {
+    const text = $("#txt").value.trim();
+    if (text.length < 20) { $("#err").textContent = "Biraz daha uzun bir metin yazın."; return; }
+    $("#err").textContent = ""; $("#scan").disabled = true;
+    try {
+      const r = await detect(text, "email");
+      R.benign.push({ n: R.benign.length + 1, text, ...r, seconds: Math.round((now() - t0) / 1000) });
+      t0 = now(); $("#txt").value = ""; $("#out").innerHTML = resultBox(r);
+    } catch (e) { $("#err").textContent = "Servise ulaşılamadı: " + e.message; }
+    upd();
+  };
+  $("#n").onclick = () => { const s = +val("seq_harmless"); if (!s) { $("#err").textContent = "Lütfen kolaylık sorusunu yanıtlayın."; return; } R.seq.harmless = s; go(5); };
+  upd();
+}
+
+// ------------------------------------------------------------------ SUS + open questions
+function sus() {
+  $("#view").innerHTML = `
+    <div class="kicker">Anket</div>
+    <h1>Sistemle ilgili izlenimleriniz</h1>
+    <p class="lead">Her ifade için 1 (kesinlikle katılmıyorum) ile 5 (kesinlikle katılıyorum) arasında bir değer seçin. İlk izleniminiz yeterli.</p>
+    <div class="sus">${SUS.map((q, k) => `
+      <div class="item"><p>${k + 1}. ${q}</p>
+        <div class="scale" style="--n:5"><span>Katılmıyorum</span>${[1, 2, 3, 4, 5].map((v) => `<label><input type="radio" name="s${k}" value="${v}">${v}</label>`).join("")}<span>Katılıyorum</span></div>
+      </div>`).join("")}</div>
+    <label class="q">Sistemde en çok neyi beğendiniz?</label><textarea id="a" style="min-height:80px"></textarea>
+    <label class="q">Neyi değiştirirdiniz ya da sizi ne zorladı?</label><textarea id="b" style="min-height:80px"></textarea>
+    <div class="err" id="err"></div>
+    <div class="row"><button class="btn" id="n">Çalışmayı bitir</button></div>`;
+  $("#n").onclick = () => {
+    const a = SUS.map((_, k) => +val("s" + k));
+    const miss = a.findIndex((x) => !x);
+    if (miss >= 0) { $("#err").textContent = `Lütfen ${miss + 1}. ifadeyi de yanıtlayın.`; return; }
+    R.sus = a; R.sus_score = a.reduce((s, x, k) => s + (k % 2 === 0 ? x - 1 : 5 - x), 0) * 2.5;
+    R.open = { liked: $("#a").value.trim(), change: $("#b").value.trim() };
+    go(6);
+  };
+}
+
+// ------------------------------------------------------------------ end
+function end() {
+  R.finished_at = new Date().toISOString();
+  const ev = R.redteam.filter((a) => a.label === "benign").length, fp = R.benign.filter((a) => a.label === "attack").length;
+  const hu = R.judgements.filter((j) => j.human === j.truth).length;
+  const url = URL.createObjectURL(new Blob([JSON.stringify(R, null, 1)], { type: "application/json" }));
+  $("#view").innerHTML = `
+    <div class="finish">
+      <div class="big">Teşekkürler</div>
+      <p class="lead">Katkınız için teşekkür ederiz. Kısa bir özet:</p>
+      <div class="score" style="max-width:560px;margin:0 auto 16px">
+        <div><span>Görev 1 · doğru kararınız</span><b>${hu} / ${R.judgements.length}</b></div>
+        <div><span>Görev 2 · atlatan deneme</span><b>${ev} / ${R.redteam.length}</b></div>
+      </div>
+      <p class="lead">Zararsız metinlerinizden ${fp} tanesi yanlışlıkla saldırı sayıldı.</p>
+      <div class="row" style="justify-content:center"><a class="btn" id="dl" href="${url}" download="gozcu_study_${R.participant}.json">Sonuç dosyasını indir</a></div>
+      <p class="hint" style="margin-top:14px">Dosyayı çalışmayı yürüten kişiye verin. Bu sayfayı kapattığınızda ekrandaki veriler silinir.</p>
+    </div>`;
+}
+
+window.addEventListener("beforeunload", (e) => { if (step > 0 && step < 6) { e.preventDefault(); e.returnValue = ""; } });
+fetch("/study/set").then((r) => r.json()).then((s) => { SET = s; render(); })
+  .catch(() => { $("#view").innerHTML = `<h1>Servise ulaşılamadı</h1><p class="lead">Çalışmayı yürüten kişiye haber verin.</p>`; });
+</script>
+</body>
+</html>

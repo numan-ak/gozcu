@@ -1,10 +1,13 @@
 """User test summary: SUS scoring and counts from result files of /study."""
 
 import json
+from pathlib import Path
 
 import pytest
 
 from pidetect.experiments.user_study import load, markdown, summarise, sus_score
+
+DATASET = Path("data/processed/dataset.jsonl")
 
 
 def run(pid, red, own, sus):
@@ -47,6 +50,8 @@ def test_summary_counts_and_review(tmp_path):
     assert "SUS" in md and "P-AAAA" in md and "Attempts that passed" in md and "hızlı" in md and "People or Gözcü" in md
 
 
+@pytest.mark.skipif(not DATASET.exists(),
+                    reason="data/processed/dataset.jsonl not built (python -m pidetect.data.build)")
 def test_the_task_set_is_balanced_and_from_the_test_split():
     from pidetect.experiments.user_study import build_set
     items = build_set()

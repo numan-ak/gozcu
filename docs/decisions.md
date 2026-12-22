@@ -340,7 +340,7 @@ why the project looks the way it does.
   and p99 to 85 ms, so the tail problem measured here is largely gone.
 - **Follow-ups:** cap the number of MiniLM windows per text (head and tail) to cut the tail,
   measured for its cost in accuracy; optionally ONNX + int8 quantisation of XLM-RoBERTa for CPU.
-  For the gateway (Bitirme) the ceiling of ≈ 14 requests/s is ample: agents make a few tool calls
+  For the gateway (Kalkan) the ceiling of ≈ 14 requests/s is ample: agents make a few tool calls
   per minute, and the gateway already uses the batch endpoint.
 
 

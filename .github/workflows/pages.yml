@@ -26,7 +26,7 @@ jobs:
       - name: Assemble the site
         run: |
           mkdir -p site/study
-          cp web/demo/index.html web/demo/samples.json web/demo/manifest.webmanifest web/demo/sw.js web/demo/icon-*.png web/demo/og*.jpg site/
+          cp web/demo/index.html web/demo/samples.json web/demo/manifest.webmanifest web/demo/sw.js web/demo/welcome.js web/demo/icon-*.png web/demo/og*.jpg site/
           cp -r web/demo/fonts site/
           cp web/study/gozcu.js web/study/model.json site/
           cp web/study/index.html web/study/gozcu.js web/study/model.json web/study/study_set.json web/study/config.js site/study/

@@ -1,12 +1,12 @@
 /* Gözcü offline support: pages come from the network when it is there (so the study is never
  * stale), everything else is served from the cache and refreshed in the background. Requests to
  * other sites (the study's answer endpoint) are never touched. */
-const CACHE = "gozcu-v6";
-const SHELL = ["./", "index.html", "gozcu.js", "model.json", "samples.json", "manifest.webmanifest", "icon-192.png"];
+const CACHE = "gozcu-v7";
+const SHELL = ["./", "index.html", "gozcu.js", "welcome.js", "model.json", "samples.json", "manifest.webmanifest", "icon-192.png"];
 
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", (e) => {
-  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith("gozcu-") && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
 self.addEventListener("fetch", (e) => {
   const req = e.request, url = new URL(req.url);

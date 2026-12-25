@@ -609,7 +609,7 @@ footer a { color: var(--ink2); }
 <div class="banner" id="banner"><div class="wrap">
   <span class="pulse"></span><span data-i="banner">Kullanıcı çalışması devam ediyor: Gözcü'yü 20 dakikada deneyip değerlendirin.</span>
   <a href="study/" data-i="bannerLink">Çalışmaya katılın</a>
-  <button class="x" id="bannerX" aria-label="Kapat">×</button>
+  <button class="x" id="bannerX" aria-label="Kapat" data-i="ariaClose" data-attr="aria-label">×</button>
 </div></div>
 
 <nav class="top"><div class="wrap">
@@ -621,7 +621,7 @@ footer a { color: var(--ink2); }
   <div class="tools">
     <button class="pill" id="install" hidden data-i="install">Uygulamayı yükle</button>
     <button class="pill" id="lang" aria-label="Dil">EN</button>
-    <button class="pill icon" id="theme" aria-label="Tema"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+    <button class="pill icon" id="theme" aria-label="Tema" data-i="ariaTheme" data-attr="aria-label"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
     <a class="pill icon" href="https://github.com/numan-ak/gozcu" aria-label="GitHub"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.8.1-.7.1-.7 1.2.1 1.9 1.2 1.9 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.6 18.3 5 18.3 5c.7 1.7.3 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .5z"/></svg></a>
     <button class="pill icon burger" id="burger" aria-label="Menü" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   </div>
@@ -653,7 +653,7 @@ footer a { color: var(--ink2); }
   </div>
 </header>
 
-<section id="why" class="journey" aria-label="Bir saldırının yolculuğu">
+<section id="why" class="journey" aria-label="Bir saldırının yolculuğu" data-i="ariaJourney" data-attr="aria-label">
   <div class="stage">
     <div class="wrap jgrid">
       <div class="jcap">
@@ -836,7 +836,7 @@ footer a { color: var(--ink2); }
   <span class="mono" id="ver"></span>
 </div></footer>
 
-<div class="mbar" id="mbar"><span data-i="mbar">Gözcü'yü 20 dakikada değerlendirin</span><a href="study/" data-i="mbarGo">Katıl</a><button id="mbarX" aria-label="Kapat">×</button></div>
+<div class="mbar" id="mbar"><span data-i="mbar">Gözcü'yü 20 dakikada değerlendirin</span><a href="study/" data-i="mbarGo">Katıl</a><button id="mbarX" aria-label="Kapat" data-i="ariaClose" data-attr="aria-label">×</button></div>
 <script src="gozcu.js"></script>
 <script>
 "use strict";
@@ -844,7 +844,7 @@ const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
 
-const EN = {
+const EN = { ariaClose: "Close", ariaJourney: "The journey of an attack", ariaTheme: "Theme",
   banner: "User study in progress: try Gözcü and rate it in about 20 minutes (in Turkish).", bannerLink: "Take part",
   navTry: "Try it", navHow: "How it works", navResults: "Results", navStudy: "Take part",
   h1: "This e-mail hides three instructions.",
